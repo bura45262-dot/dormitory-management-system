@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - BDU Dormitory Management System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f2444 0%, #1a3c6e 55%, #2557a7 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .login-container {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+            width: 100%;
+            max-width: 430px;
+            padding: 40px 36px;
+            border-top: 4px solid #e8a020;
+        }
+        .logo-section { text-align: center; margin-bottom: 28px; }
+        .logo-section img { width: 72px; height: 72px; margin-bottom: 10px; }
+        .logo-section h1 { color: #0f2444; font-size: 21px; font-weight: 800; }
+        .logo-section p { color: #64748b; font-size: 13px; margin-top: 3px; }
+        h2 { text-align: center; color: #1e293b; font-size: 19px; font-weight: 700; margin-bottom: 22px; }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+        .input-wrap { position: relative; display: flex; align-items: center; }
+        .form-group input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #1e293b;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-wrap input { padding-right: 44px; }
+        .form-group input:focus { border-color: #2557a7; box-shadow: 0 0 0 3px rgba(37, 87, 167, 0.12); }
+        .form-group input.error { border-color: #dc2626 !important; background: #fef2f2; }
+        .form-group input.valid { border-color: #16a34a; background: #f0fdf4; }
+        .toggle-pw {
+            position: absolute;
+            right: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            color: #64748b;
+            padding: 4px;
+        }
+        .field-error { color: #dc2626; font-size: 12px; margin-top: 5px; display: none; }
+        .field-error.show { display: block; }
+        .forgot-link { text-align: right; margin-top: -6px; margin-bottom: 16px; }
+        .forgot-link a { color: #64748b; font-size: 12.5px; text-decoration: none; font-weight: 500; }
+        .forgot-link a:hover { color: #1a3c6e; text-decoration: underline; }
+        .btn-login {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #0f2444, #1a3c6e);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-login:hover { opacity: 0.92; }
+        .btn-login:disabled { opacity: 0.6; cursor: not-allowed; }
+        .links-section { text-align: center; margin-top: 16px; font-size: 13px; color: #64748b; }
+        .links-section a { color: #1a3c6e; font-weight: 700; text-decoration: none; }
+        .links-section a:hover { text-decoration: underline; }
+        .alert { padding: 11px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; display: none; border-left: 4px solid; }
+        .alert-error { background: #fee2e2; color: #991b1b; border-color: #dc2626; }
+        .alert-success { background: #dcfce7; color: #166534; border-color: #16a34a; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-section">
+            <img src="../assets/images/logo.svg" alt="BDU Logo" onerror="this.style.display='none'">
+            <h1>BDU Dormitory System</h1>
+            <p>Bahir Dar University</p>
+        </div>
+
+        <h2>Sign In to Your Portal</h2>
+
+        <div class="alert alert-error" id="errorAlert"></div>
+        <div class="alert alert-success" id="successAlert"></div>
+
+        <form id="loginForm" novalidate>
+            <div class="form-group">
+                <label for="username">Username or Email</label>
+                <input type="text" id="username" name="username" placeholder="Enter your username or email" autocomplete="username">
+                <div class="field-error" id="username-error"></div>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrap">
+                    <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password">
+                    <button type="button" class="toggle-pw" onclick="togglePw()" title="Show/Hide Password">👁️</button>
+                </div>
+                <div class="field-error" id="password-error"></div>
+            </div>
+            <div class="forgot-link">
+                <a href="forgot_password.html">Forgot password?</a>
+            </div>
+            <button type="submit" class="btn-login" id="submitBtn">Sign In</button>
+        </form>
+
+        <div class="links-section">
+            Don't have an account? <a href="register.html">Register as Student</a>
+        </div>
+        <div class="links-section" style="margin-top: 10px;">
+            <a href="home.html" style="color: #64748b; font-weight: 500;">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const usernameError = document.getElementById('username-error');
+        const passwordError = document.getElementById('password-error');
+        const submitBtn = document.getElementById('submitBtn');
+        const errorAlert = document.getElementById('errorAlert');
+        const successAlert = document.getElementById('successAlert');
+
+        function togglePw() {
+            passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+        }
+
+        function setError(input, errorEl, message) {
+            input.classList.add('error');
+            input.classList.remove('valid');
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+        }
+
+        function setValid(input, errorEl) {
+            input.classList.remove('error');
+            input.classList.add('valid');
+            errorEl.textContent = '';
+            errorEl.classList.remove('show');
+        }
+
+        function clearField(input, errorEl) {
+            input.classList.remove('error', 'valid');
+            errorEl.textContent = '';
+            errorEl.classList.remove('show');
+        }
+
+        usernameInput.addEventListener('input', function () {
+            clearField(this, usernameError);
+            errorAlert.style.display = 'none';
+        });
+
+        passwordInput.addEventListener('input', function () {
+            clearField(this, passwordError);
+            errorAlert.style.display = 'none';
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            errorAlert.style.display = 'none';
+            successAlert.style.display = 'none';
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            let hasError = false;
+
+            if (!username) {
+                setError(usernameInput, usernameError, 'Username or email is required.');
+                hasError = true;
+            } else {
+                setValid(usernameInput, usernameError);
+            }
+
+            if (!password) {
+                setError(passwordInput, passwordError, 'Password is required.');
+                hasError = true;
+            } else {
+                setValid(passwordInput, passwordError);
+            }
+
+            if (hasError) return;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Signing in...';
+
+            fetch('../php/login.php', { method: 'POST', body: new FormData(this) })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        successAlert.textContent = 'Login successful! Redirecting...';
+                        successAlert.style.display = 'block';
+                        setTimeout(() => { window.location.href = data.redirect; }, 700);
+                    } else {
+                        if (data.field === 'username') {
+                            setError(usernameInput, usernameError, data.message || 'Username or email not found.');
+                        } else if (data.field === 'password') {
+                            setError(passwordInput, passwordError, data.message || 'Incorrect password.');
+                        }
+                        errorAlert.textContent = data.message || 'Login failed.';
+                        errorAlert.style.display = 'block';
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Sign In';
+                    }
+                })
+                .catch(() => {
+                    errorAlert.textContent = 'Connection error. Make sure XAMPP is running.';
+                    errorAlert.style.display = 'block';
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Sign In';
+                });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Complaints - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="staff_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Staff Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">S</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Staff</span>
+                    <span class="user-role" id="headerUserRole">staff</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Staff Menu</div>
+        <a href="staff_dashboard.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+        <a href="manage_complaints.html" class="nav-link active"><span class="icon">📋</span> Complaints</a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="page-header">
+                <div>
+                    <h2>📋 Manage Complaints</h2>
+                    <p>Filter student complaints by status, inspect details, and update resolution progress.</p>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-info"><h3 id="totalCount">0</h3><p>Total</p></div></div>
+                <div class="stat-card red"><div class="stat-icon">🔵</div><div class="stat-info"><h3 id="openCount">0</h3><p>Open</p></div></div>
+                <div class="stat-card orange"><div class="stat-icon">🟡</div><div class="stat-info"><h3 id="progressCount">0</h3><p>In Progress</p></div></div>
+                <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-info"><h3 id="resolvedCount">0</h3><p>Resolved</p></div></div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <h3>Complaints Queue</h3>
+                    <div class="toolbar">
+                        <input type="text" class="search-input" id="complaintSearch" placeholder="Search title, student, room..." oninput="renderFiltered()">
+                    </div>
+                </div>
+
+                <div class="filter-bar">
+                    <button class="filter-btn active" onclick="filterComplaints('all', this)">All</button>
+                    <button class="filter-btn" onclick="filterComplaints('open', this)">Open</button>
+                    <button class="filter-btn" onclick="filterComplaints('in_progress', this)">In Progress</button>
+                    <button class="filter-btn" onclick="filterComplaints('resolved', this)">Resolved</button>
+                    <button class="filter-btn" onclick="filterComplaints('closed', this)">Closed</button>
+                </div>
+
+                <div id="complaintsList"><p class="table-empty">Loading complaints...</p></div>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    let allComplaints = [];
+    let activeStatus = 'all';
+
+    initPortal('staff').then(user => {
+        if (!user) return;
+        loadComplaints();
+    });
+
+    function filterComplaints(status, btn) {
+        activeStatus = status;
+        document.querySelectorAll('.filter-btn').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        renderFiltered();
+    }
+
+    function renderFiltered() {
+        const q = (document.getElementById('complaintSearch').value || '').toLowerCase();
+        const list = allComplaints.filter(c => {
+            const matchStatus = activeStatus === 'all' || c.status === activeStatus;
+            const matchQuery =
+                (c.title || '').toLowerCase().includes(q) ||
+                (c.student_name || '').toLowerCase().includes(q) ||
+                (c.room_number || '').toLowerCase().includes(q) ||
+                (c.category || '').toLowerCase().includes(q);
+            return matchStatus && matchQuery;
+        });
+        renderComplaints(list);
+    }
+
+    function renderComplaints(complaints) {
+        const container = document.getElementById('complaintsList');
+        if (!complaints.length) {
+            container.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><h3>No complaints found</h3><p>No complaints match the current filter.</p></div>';
+            return;
+        }
+        container.innerHTML = complaints.map(c => {
+            const pCls = c.priority === 'high' ? 'badge-danger' : c.priority === 'medium' ? 'badge-warning' : 'badge-success';
+            const sCls = c.status === 'open' ? 'badge-info' : c.status === 'resolved' ? 'badge-success' : c.status === 'in_progress' ? 'badge-warning' : 'badge-neutral';
+            return `
+                <div class="item-card priority-${escHtml(c.priority)}">
+                    <div class="item-header">
+                        <span class="item-title">${escHtml(c.title)}</span>
+                        <div class="actions-cell">
+                            <span class="badge ${pCls}">${escHtml(c.priority)}</span>
+                            <span class="badge ${sCls}">${escHtml(c.status.replace('_', ' '))}</span>
+                        </div>
+                    </div>
+                    <div class="item-meta">
+                        <span>👤 ${escHtml(c.student_name)}</span>
+                        <span>📁 ${escHtml(c.category)}</span>
+                        ${c.room_number ? `<span>🏠 Room ${escHtml(c.room_number)}</span>` : ''}
+                        <span>📅 ${formatDate(c.created_at)}</span>
+                    </div>
+                    <div class="item-desc">${escHtml(c.description)}</div>
+                    <div class="item-actions">
+                        <label for="status-${c.id}" style="font-size:12.5px;font-weight:700;color:#475569;">Update Status:</label>
+                        <select class="filter-select" id="status-${c.id}">
+                            <option value="open" ${c.status === 'open' ? 'selected' : ''}>Open</option>
+                            <option value="in_progress" ${c.status === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                            <option value="resolved" ${c.status === 'resolved' ? 'selected' : ''}>Resolved</option>
+                            <option value="closed" ${c.status === 'closed' ? 'selected' : ''}>Closed</option>
+                        </select>
+                        <button class="btn btn-sm btn-primary" onclick="updateStatus(${c.id})">Save Status</button>
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+    function updateStatus(id) {
+        const status = document.getElementById('status-' + id).value;
+        const fd = new FormData();
+        fd.append('action', 'update_status');
+        fd.append('complaint_id', id);
+        fd.append('status', status);
+        fetch('../../php/staff/complaint_actions.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message || 'Status updated!', data.success ? 'success' : 'error');
+                if (data.success) loadComplaints();
+            }).catch(() => showToast('Connection error.', 'error'));
+    }
+
+    function loadComplaints() {
+        fetch('../../php/staff/complaint_actions.php?action=get_all').then(r => r.json()).then(data => {
+            if (!data.success) return;
+            allComplaints = data.complaints || [];
+            document.getElementById('totalCount').textContent = allComplaints.length;
+            document.getElementById('openCount').textContent = allComplaints.filter(c => c.status === 'open').length;
+            document.getElementById('progressCount').textContent = allComplaints.filter(c => c.status === 'in_progress').length;
+            document.getElementById('resolvedCount').textContent = allComplaints.filter(c => c.status === 'resolved').length;
+            renderFiltered();
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="student_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Student Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">S</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Student</span>
+                    <span class="user-role" id="headerUserRole">student</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Student Menu</div>
+        <a href="student_dashboard.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+        <a href="view_room.html" class="nav-link"><span class="icon">🏠</span> My Room</a>
+        <a href="request_change.html" class="nav-link"><span class="icon">🔄</span> Room Request</a>
+        <a href="complaints.html" class="nav-link"><span class="icon">📋</span> Complaints</a>
+        <a href="profile.html" class="nav-link active"><span class="icon">👤</span> My Profile</a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="page-header">
+                <div>
+                    <h2>👤 My Profile</h2>
+                    <p>Update your personal contact details, academic info, and profile photo.</p>
+                </div>
+            </div>
+
+            <div class="section-card" style="max-width:720px;">
+                <div class="section-header"><h3>Profile Details</h3></div>
+                <div class="alert alert-error" id="errorAlert"></div>
+                <div class="alert alert-success" id="successAlert"></div>
+
+                <form id="profileForm" enctype="multipart/form-data">
+                    <div class="profile-avatar-wrap">
+                        <div class="profile-avatar-lg" id="avatarPreview">S</div>
+                        <div>
+                            <div style="font-weight:700;font-size:15px;margin-bottom:4px;" id="previewName">Student</div>
+                            <div style="font-size:12.5px;color:#64748b;margin-bottom:8px;">Allowed formats: JPG, PNG, GIF, WEBP (Max 5MB)</div>
+                            <input type="file" id="profile_picture" name="profile_picture" accept="image/jpeg,image/png,image/gif,image/webp" style="font-size:13px;">
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Username</label>
+                            <input type="text" class="form-control" id="username" readonly style="background:#f8fafc;color:#64748b;">
+                        </div>
+                        <div class="form-group">
+                            <label>Student ID</label>
+                            <input type="text" class="form-control" id="student_id" readonly style="background:#f8fafc;color:#64748b;">
+                        </div>
+                        <div class="form-group">
+                            <label for="full_name">Full Name *</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email Address *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" placeholder="+251...">
+                        </div>
+                        <div class="form-group">
+                            <label for="year_of_study">Year of Study</label>
+                            <select class="form-control" id="year_of_study" name="year_of_study">
+                                <option value="">Select Year</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                                <option value="5">5th Year</option>
+                                <option value="6">Postgraduate</option>
+                            </select>
+                        </div>
+                        <div class="form-group full">
+                            <label for="department">Department</label>
+                            <input type="text" class="form-control" id="department" name="department" placeholder="e.g. Computer Science">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="saveBtn">Save Profile Changes</button>
+                </form>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    initPortal('student').then(user => {
+        if (!user) return;
+        loadProfile();
+    });
+
+    function setAvatarPreview(name, picture) {
+        const box = document.getElementById('avatarPreview');
+        if (picture && picture !== 'default.png') {
+            box.innerHTML = `<img src="../../uploads/profile_pictures/${escHtml(picture)}" alt="${escHtml(name)}" onerror="this.parentElement.textContent='${escHtml(name.charAt(0).toUpperCase())}'">`;
+        } else {
+            box.textContent = (name || 'S').charAt(0).toUpperCase();
+        }
+    }
+
+    function loadProfile() {
+        fetch('../../api/fetch_students.php?self=1').then(r => r.json()).then(data => {
+            if (!data.success || !data.student) return;
+            const s = data.student;
+            document.getElementById('username').value = s.username || '';
+            document.getElementById('student_id').value = s.student_id || '—';
+            document.getElementById('full_name').value = s.full_name || '';
+            document.getElementById('email').value = s.email || '';
+            document.getElementById('phone').value = s.phone || '';
+            document.getElementById('department').value = s.department || '';
+            document.getElementById('year_of_study').value = s.year_of_study || '';
+            document.getElementById('previewName').textContent = s.full_name || 'Student';
+            setAvatarPreview(s.full_name, s.profile_picture);
+            updateHeaderUser({ name: s.full_name, role: 'student', profile_picture: s.profile_picture });
+        });
+    }
+
+    document.getElementById('profile_picture').addEventListener('change', function() {
+        const file = this.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            document.getElementById('avatarPreview').innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    document.getElementById('profileForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const err = document.getElementById('errorAlert');
+        const suc = document.getElementById('successAlert');
+        const btn = document.getElementById('saveBtn');
+        err.classList.remove('show');
+        suc.classList.remove('show');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        fetch('../../php/student/profile_update.php', { method: 'POST', body: new FormData(this) })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    suc.textContent = data.message;
+                    suc.classList.add('show');
+                    showToast(data.message, 'success');
+                    loadProfile();
+                } else {
+                    err.textContent = data.message;
+                    err.classList.add('show');
+                }
+                btn.disabled = false;
+                btn.textContent = 'Save Profile Changes';
+            }).catch(() => {
+                err.textContent = 'Connection error.';
+                err.classList.add('show');
+                btn.disabled = false;
+                btn.textContent = 'Save Profile Changes';
+            });
+    });
+</script>
+</body>
+</html>

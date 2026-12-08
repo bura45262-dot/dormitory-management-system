@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="student_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Student Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">S</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Student</span>
+                    <span class="user-role" id="headerUserRole">student</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Student Menu</div>
+        <a href="student_dashboard.html" class="nav-link active"><span class="icon">📊</span> Dashboard</a>
+        <a href="view_room.html" class="nav-link"><span class="icon">🏠</span> My Room</a>
+        <a href="request_change.html" class="nav-link"><span class="icon">🔄</span> Room Request</a>
+        <a href="complaints.html" class="nav-link"><span class="icon">📋</span> Complaints</a>
+        <a href="profile.html" class="nav-link"><span class="icon">👤</span> My Profile</a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="welcome-banner">
+                <div>
+                    <h2>Welcome back, <span id="welcomeName">Student</span></h2>
+                    <p id="studentMeta">Manage your dormitory room, requests, complaints, and profile.</p>
+                </div>
+                <div class="welcome-actions">
+                    <a href="request_change.html" class="btn btn-gold">🔄 Room Request</a>
+                    <a href="complaints.html" class="btn btn-light">📋 Submit Complaint</a>
+                    <a href="profile.html" class="btn btn-light">👤 Edit Profile</a>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🏠</div>
+                    <div class="stat-info">
+                        <h3 id="roomNumber">—</h3>
+                        <p>My Room</p>
+                        <span class="stat-sub" id="roomTypeSub">Not assigned</span>
+                    </div>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-icon">🏢</div>
+                    <div class="stat-info">
+                        <h3 id="dormName">—</h3>
+                        <p>Dormitory Block</p>
+                        <span class="stat-sub" id="dormLocSub">—</span>
+                    </div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-icon">🔄</div>
+                    <div class="stat-info">
+                        <h3 id="requestStatus">None</h3>
+                        <p>Room Request</p>
+                        <span class="stat-sub" id="requestSub">No active request</span>
+                    </div>
+                </div>
+                <div class="stat-card purple">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-info">
+                        <h3 id="openComplaints">0</h3>
+                        <p>Open Complaints</p>
+                        <span class="stat-sub" id="totalComplaintsSub">0 total submitted</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>🏠 Room Information</h3>
+                        <a href="view_room.html" class="btn btn-sm btn-outline">Full Details</a>
+                    </div>
+                    <div id="roomContent">
+                        <div class="empty-state">
+                            <div class="empty-icon">🏠</div>
+                            <h3>No Room Assigned Yet</h3>
+                            <p>Contact the dormitory administration office for room allocation.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>🕒 Recent Activity</h3>
+                        <a href="complaints.html" class="btn btn-sm btn-primary">Complaints</a>
+                    </div>
+                    <div id="activityFeed"><p class="table-empty">Loading recent activity...</p></div>
+                </div>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    initPortal('student').then(user => {
+        if (!user) return;
+        loadStudentDashboard();
+    });
+
+    function loadStudentDashboard() {
+        fetch('../../api/fetch_students.php?self=1').then(r => r.json()).then(data => {
+            if (!data.success || !data.student) return;
+            const s = data.student;
+            const name = s.full_name || 'Student';
+            document.getElementById('welcomeName').textContent = name.split(' ')[0];
+            const metaParts = [];
+            if (s.student_id) metaParts.push(`ID: ${s.student_id}`);
+            if (s.department) metaParts.push(s.department);
+            if (s.year_of_study) metaParts.push(`Year ${s.year_of_study}`);
+            if (metaParts.length) document.getElementById('studentMeta').textContent = metaParts.join(' · ');
+
+            updateHeaderUser({
+                name: name,
+                role: 'student',
+                profile_picture: s.profile_picture
+            });
+
+            if (s.room_number) {
+                document.getElementById('roomNumber').textContent = s.room_number;
+                document.getElementById('roomTypeSub').textContent = `${s.room_type || 'Standard'} · Floor ${s.floor || '-'}`;
+                document.getElementById('dormName').textContent = s.dorm_name || '—';
+                document.getElementById('dormLocSub').textContent = s.dorm_location || 'Campus Dormitory';
+
+                document.getElementById('roomContent').innerHTML = `
+                    <div class="detail-grid">
+                        <div class="detail-box"><label>Room Number</label><span>${escHtml(s.room_number)}</span></div>
+                        <div class="detail-box"><label>Dormitory</label><span>${escHtml(s.dorm_name || '—')}</span></div>
+                        <div class="detail-box"><label>Floor</label><span>Floor ${escHtml(s.floor || '—')}</span></div>
+                        <div class="detail-box"><label>Room Type</label><span style="text-transform:capitalize;">${escHtml(s.room_type || '—')}</span></div>
+                        <div class="detail-box"><label>Capacity</label><span>${escHtml(s.occupied ?? '0')} / ${escHtml(s.capacity || '—')} beds</span></div>
+                        <div class="detail-box"><label>Monthly Fee</label><span>${s.monthly_fee ? escHtml(s.monthly_fee) + ' ETB' : '—'}</span></div>
+                    </div>
+                    <div class="actions-cell" style="margin-top:16px;">
+                        <a href="view_room.html" class="btn btn-primary">View Details</a>
+                        <a href="request_change.html" class="btn btn-outline">Request Room Change</a>
+                    </div>`;
+            }
+        });
+
+        Promise.all([
+            fetch('../../php/student/room_request.php?action=get_mine').then(r => r.json()).catch(() => ({ success: false })),
+            fetch('../../php/staff/complaint_actions.php?action=get_all&mine=1').then(r => r.json()).catch(() => ({ success: false }))
+        ]).then(([reqData, compData]) => {
+            const requests = reqData.success ? (reqData.requests || []) : [];
+            const complaints = compData.success ? (compData.complaints || []) : [];
+
+            if (requests.length) {
+                const latest = requests[0];
+                const label = latest.status.charAt(0).toUpperCase() + latest.status.slice(1);
+                document.getElementById('requestStatus').textContent = label;
+                document.getElementById('requestSub').textContent = `Room ${latest.room_number} · ${formatDate(latest.created_at)}`;
+            }
+
+            const openCount = complaints.filter(c => c.status === 'open' || c.status === 'in_progress').length;
+            document.getElementById('openComplaints').textContent = openCount;
+            document.getElementById('totalComplaintsSub').textContent = `${complaints.length} total submitted`;
+
+            const feed = document.getElementById('activityFeed');
+            const items = [];
+            requests.slice(0, 2).forEach(r => {
+                const cls = r.status === 'approved' ? 'badge-success' : r.status === 'rejected' ? 'badge-danger' : 'badge-warning';
+                items.push(`
+                    <div class="item-card status-${escHtml(r.status)}">
+                        <div class="item-header">
+                            <span class="item-title">🔄 Room Request: ${escHtml(r.room_number)}</span>
+                            <span class="badge ${cls}">${escHtml(r.status)}</span>
+                        </div>
+                        <div class="item-meta"><span>${escHtml(r.dorm_name)}</span><span>${formatDate(r.created_at)}</span></div>
+                    </div>`);
+            });
+            complaints.slice(0, 3).forEach(c => {
+                const cls = c.status === 'resolved' ? 'badge-success' : c.status === 'open' ? 'badge-info' : c.status === 'in_progress' ? 'badge-warning' : 'badge-neutral';
+                items.push(`
+                    <div class="item-card priority-${escHtml(c.priority)}">
+                        <div class="item-header">
+                            <span class="item-title">📋 ${escHtml(c.title)}</span>
+                            <span class="badge ${cls}">${escHtml(c.status.replace('_', ' '))}</span>
+                        </div>
+                        <div class="item-meta"><span>${escHtml(c.category)}</span><span>${formatDate(c.created_at)}</span></div>
+                    </div>`);
+            });
+
+            feed.innerHTML = items.length
+                ? items.join('')
+                : '<div class="empty-state" style="padding:24px;"><p>No recent requests or complaints yet.</p></div>';
+        });
+    }
+</script>
+</body>
+</html>

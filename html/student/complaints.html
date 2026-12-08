@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Complaints - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="student_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Student Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">S</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Student</span>
+                    <span class="user-role" id="headerUserRole">student</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Student Menu</div>
+        <a href="student_dashboard.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+        <a href="view_room.html" class="nav-link"><span class="icon">🏠</span> My Room</a>
+        <a href="request_change.html" class="nav-link"><span class="icon">🔄</span> Room Request</a>
+        <a href="complaints.html" class="nav-link active"><span class="icon">📋</span> Complaints</a>
+        <a href="profile.html" class="nav-link"><span class="icon">👤</span> My Profile</a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="page-header">
+                <div>
+                    <h2>📋 Dormitory Complaints</h2>
+                    <p>Report maintenance, cleanliness, noise, or security issues and monitor staff updates.</p>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header"><h3>➕ Submit New Complaint</h3></div>
+                <div class="alert alert-error" id="errorAlert"></div>
+                <div class="alert alert-success" id="successAlert"></div>
+                <form id="complaintForm">
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label>Complaint Title *</label>
+                            <input type="text" class="form-control" name="title" placeholder="Brief title of your complaint" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Category *</label>
+                            <select class="form-control" name="category" required>
+                                <option value="">-- Select Category --</option>
+                                <option value="maintenance">🔧 Maintenance</option>
+                                <option value="noise">🔊 Noise</option>
+                                <option value="cleanliness">🧹 Cleanliness</option>
+                                <option value="security">🔒 Security</option>
+                                <option value="other">📋 Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Priority *</label>
+                            <select class="form-control" name="priority" required>
+                                <option value="low">🟢 Low</option>
+                                <option value="medium" selected>🟡 Medium</option>
+                                <option value="high">🔴 High</option>
+                            </select>
+                        </div>
+                        <div class="form-group full">
+                            <label>Description *</label>
+                            <textarea class="form-control" name="description" placeholder="Describe your complaint in detail..." required></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Complaint</button>
+                </form>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <h3>My Submitted Complaints</h3>
+                </div>
+                <div class="filter-bar">
+                    <button class="filter-btn active" onclick="setStatusFilter('all', this)">All</button>
+                    <button class="filter-btn" onclick="setStatusFilter('open', this)">Open</button>
+                    <button class="filter-btn" onclick="setStatusFilter('in_progress', this)">In Progress</button>
+                    <button class="filter-btn" onclick="setStatusFilter('resolved', this)">Resolved</button>
+                    <button class="filter-btn" onclick="setStatusFilter('closed', this)">Closed</button>
+                </div>
+                <div id="complaintsList"><p class="table-empty">Loading complaints...</p></div>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    let myComplaints = [];
+    let statusFilter = 'all';
+
+    initPortal('student').then(user => {
+        if (!user) return;
+        fetch('../../api/fetch_students.php?self=1').then(r => r.json()).then(data => {
+            if (data.success && data.student) {
+                updateHeaderUser({ name: data.student.full_name, role: 'student', profile_picture: data.student.profile_picture });
+            }
+        });
+        loadComplaints();
+    });
+
+    function setStatusFilter(status, btn) {
+        statusFilter = status;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderComplaints();
+    }
+
+    function loadComplaints() {
+        fetch('../../php/staff/complaint_actions.php?action=get_all&mine=1').then(r => r.json()).then(data => {
+            myComplaints = data.success ? (data.complaints || []) : [];
+            renderComplaints();
+        }).catch(() => {
+            document.getElementById('complaintsList').innerHTML = '<p class="table-empty">Could not load complaints.</p>';
+        });
+    }
+
+    function renderComplaints() {
+        const container = document.getElementById('complaintsList');
+        const list = statusFilter === 'all' ? myComplaints : myComplaints.filter(c => c.status === statusFilter);
+        if (!list.length) {
+            container.innerHTML = '<div class="empty-state" style="padding:28px;"><p>No complaints found.</p></div>';
+            return;
+        }
+        container.innerHTML = list.map(c => {
+            const statusCls = c.status === 'resolved' ? 'badge-success' : c.status === 'open' ? 'badge-info' : c.status === 'in_progress' ? 'badge-warning' : 'badge-neutral';
+            return `
+                <div class="item-card priority-${escHtml(c.priority)}">
+                    <div class="item-header">
+                        <span class="item-title">${escHtml(c.title)}</span>
+                        <span class="badge ${statusCls}">${escHtml(c.status.replace('_', ' '))}</span>
+                    </div>
+                    <div class="item-meta">
+                        <span>📁 ${escHtml(c.category)}</span>
+                        <span>⚡ ${escHtml(c.priority)} priority</span>
+                        <span>📅 ${formatDate(c.created_at)}</span>
+                    </div>
+                    <div class="item-desc">${escHtml(c.description)}</div>
+                </div>`;
+        }).join('');
+    }
+
+    document.getElementById('complaintForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const err = document.getElementById('errorAlert');
+        const suc = document.getElementById('successAlert');
+        err.classList.remove('show');
+        suc.classList.remove('show');
+
+        const fd = new FormData(this);
+        fd.append('action', 'submit');
+        fetch('../../php/staff/complaint_actions.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    suc.textContent = data.message;
+                    suc.classList.add('show');
+                    this.reset();
+                    loadComplaints();
+                } else {
+                    err.textContent = data.message;
+                    err.classList.add('show');
+                }
+            }).catch(() => {
+                err.textContent = 'Connection error.';
+                err.classList.add('show');
+            });
+    });
+</script>
+</body>
+</html>

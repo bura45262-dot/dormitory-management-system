@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200" width="800" height="200">
+  <defs>
+    <linearGradient id="bannerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0f2444"/>
+      <stop offset="50%" style="stop-color:#1a3c6e"/>
+      <stop offset="100%" style="stop-color:#2557a7"/>
+    </linearGradient>
+    <linearGradient id="goldBanner" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#e8a020"/>
+      <stop offset="100%" style="stop-color:#f5c842"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="200" fill="url(#bannerGrad)"/>
+
+  <!-- Decorative circles -->
+  <circle cx="700" cy="30"  r="120" fill="rgba(232,160,32,0.06)"/>
+  <circle cx="750" cy="180" r="80"  fill="rgba(255,255,255,0.04)"/>
+  <circle cx="50"  cy="170" r="100" fill="rgba(22,160,133,0.06)"/>
+
+  <!-- Gold accent line top -->
+  <rect x="0" y="0" width="800" height="5" fill="url(#goldBanner)"/>
+  <!-- Gold accent line bottom -->
+  <rect x="0" y="195" width="800" height="5" fill="url(#goldBanner)"/>
+
+  <!-- Logo Box -->
+  <rect x="40" y="55" width="90" height="90" rx="16" fill="url(#goldBanner)"/>
+  <!-- Building icon inside logo -->
+  <rect x="55" y="95" width="60" height="45" rx="3" fill="#1a3c6e"/>
+  <polygon points="48,97 90,68 132,97" fill="#0f2444"/>
+  <rect x="63" y="103" width="12" height="10" rx="2" fill="#e8a020" opacity="0.8"/>
+  <rect x="83" y="103" width="12" height="10" rx="2" fill="#e8a020" opacity="0.8"/>
+  <rect x="103" y="103" width="12" height="10" rx="2" fill="#e8a020" opacity="0.8"/>
+  <rect x="80" y="118" width="20" height="22" rx="2" fill="#e8a020"/>
+
+  <!-- University Name -->
+  <text x="155" y="95" font-family="Georgia, serif" font-size="28" font-weight="700" fill="white" letter-spacing="1">Bahir Dar University</text>
+
+  <!-- Subtitle -->
+  <text x="155" y="125" font-family="Arial, sans-serif" font-size="15" fill="rgba(255,255,255,0.8)" letter-spacing="0.5">Dormitory Management System</text>
+
+  <!-- Tagline -->
+  <text x="155" y="152" font-family="Arial, sans-serif" font-size="12" fill="url(#goldBanner)" letter-spacing="1">Excellence in Education &amp; Research</text>
+
+  <!-- Decorative dots -->
+  <circle cx="155" cy="165" r="3" fill="#e8a020"/>
+  <circle cx="165" cy="165" r="3" fill="#e8a020" opacity="0.6"/>
+  <circle cx="175" cy="165" r="3" fill="#e8a020" opacity="0.3"/>
+
+  <!-- Right side decoration -->
+  <text x="720" y="105" text-anchor="middle" font-family="Georgia,serif" font-size="42" font-weight="900" fill="rgba(232,160,32,0.15)" letter-spacing="2">BDU</text>
+  <text x="720" y="135" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" fill="rgba(255,255,255,0.4)" letter-spacing="2">EST. 1963</text>
+</svg>

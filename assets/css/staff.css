@@ -1,0 +1,90 @@
+/* ============================================
+   BDU DMS - Staff Specific Styles
+   ============================================ */
+
+.complaint-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 20px;
+  margin-bottom: 16px;
+  transition: var(--transition);
+  border-left: 4px solid var(--primary-light);
+}
+
+.complaint-card:hover {
+  box-shadow: var(--shadow);
+  transform: translateX(4px);
+}
+
+.complaint-card.priority-high   { border-left-color: var(--accent2); }
+.complaint-card.priority-medium { border-left-color: var(--secondary); }
+.complaint-card.priority-low    { border-left-color: var(--accent); }
+
+.complaint-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 12px;
+}
+
+.complaint-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.complaint-meta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+.complaint-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.complaint-desc {
+  font-size: 0.85rem;
+  color: var(--text-light);
+  line-height: 1.6;
+  margin-top: 8px;
+}
+
+.complaint-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.welcome-banner {
+  background: linear-gradient(135deg, var(--accent3) 0%, var(--primary) 100%);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  color: #fff;
+  overflow: hidden;
+}
+
+.welcome-text h2 { font-size: 1.4rem; font-weight: 800; margin-bottom: 6px; }
+.welcome-text h2 span { color: var(--secondary-light); }
+.welcome-text p { color: rgba(255,255,255,0.75); font-size: 0.88rem; }
+.welcome-icon { font-size: 3.5rem; opacity: 0.2; }

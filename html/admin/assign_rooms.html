@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assign Rooms - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="admin_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Admin Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">A</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Administrator</span>
+                    <span class="user-role" id="headerUserRole">admin</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Administration</div>
+        <a href="admin_dashboard.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+        <a href="manage_students.html" class="nav-link"><span class="icon">🎓</span> Students</a>
+        <a href="manage_staff.html" class="nav-link"><span class="icon">👤</span> Staff</a>
+        <a href="manage_dorms.html" class="nav-link"><span class="icon">🏢</span> Dorms &amp; Rooms</a>
+        <a href="assign_rooms.html" class="nav-link active"><span class="icon">🔑</span> Assign Rooms</a>
+        <a href="room_requests.html" class="nav-link"><span class="icon">🔄</span> Room Requests</a>
+        <a href="reports.html" class="nav-link"><span class="icon">📋</span> Reports</a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="page-header">
+                <div>
+                    <h2>🔑 Room Assignments</h2>
+                    <p>Assign students to available rooms or unassign active room allocations.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid" style="grid-template-columns: minmax(300px, 420px) 1fr; align-items: start;">
+                <div class="section-card">
+                    <div class="section-header"><h3>➕ Assign Room to Student</h3></div>
+                    <div class="alert alert-error" id="errorAlert"></div>
+                    <div class="alert alert-success" id="successAlert"></div>
+                    <form id="assignForm">
+                        <div class="form-group">
+                            <label for="student_id">Select Student *</label>
+                            <select class="form-control" id="student_id" name="student_id" required>
+                                <option value="">-- Select Student --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="room_id">Select Available Room *</label>
+                            <select class="form-control" id="room_id" name="room_id" required>
+                                <option value="">-- Select Room --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="assigned_date">Assignment Date *</label>
+                            <input type="date" class="form-control" id="assigned_date" name="assigned_date" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%;">Assign Room</button>
+                    </form>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-header">
+                        <h3>📋 Active Assignments (<span id="assignCount">0</span>)</h3>
+                        <input type="text" class="search-input" id="assignSearch" placeholder="Search student or room..." oninput="renderAssignments()">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Student</th><th>Student ID</th><th>Room</th><th>Dormitory</th><th>Assigned</th><th>Action</th></tr></thead>
+                            <tbody id="assignmentsTable"><tr><td colspan="6" class="table-empty">Loading assignments...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    let allAssignments = [];
+
+    initPortal('admin').then(user => {
+        if (!user) return;
+        document.getElementById('assigned_date').value = new Date().toISOString().split('T')[0];
+        loadDropdowns();
+        loadAssignments();
+    });
+
+    function loadDropdowns() {
+        fetch('../../api/fetch_students.php').then(r => r.json()).then(data => {
+            if (!data.success) return;
+            const sel = document.getElementById('student_id');
+            const selectedParam = new URLSearchParams(window.location.search).get('student_id');
+            sel.innerHTML = '<option value="">-- Select Student --</option>';
+            data.students.forEach(s => {
+                const o = document.createElement('option');
+                o.value = s.id;
+                const roomTag = s.room_number ? ` [Currently: ${s.room_number}]` : ' [Unassigned]';
+                o.textContent = `${s.full_name} (${s.student_id || s.username})${roomTag}`;
+                sel.appendChild(o);
+            });
+            if (selectedParam) sel.value = selectedParam;
+        });
+
+        fetch('../../api/fetch_rooms.php').then(r => r.json()).then(data => {
+            if (!data.success) return;
+            const sel = document.getElementById('room_id');
+            sel.innerHTML = '<option value="">-- Select Room --</option>';
+            data.rooms.filter(r => r.status === 'available').forEach(r => {
+                const o = document.createElement('option');
+                o.value = r.id;
+                o.textContent = `${r.room_number} - ${r.dorm_name} (${r.occupied}/${r.capacity} beds)`;
+                sel.appendChild(o);
+            });
+        });
+    }
+
+    function loadAssignments() {
+        fetch('../../php/admin/room_actions.php?action=get_assignments').then(r => r.json()).then(data => {
+            allAssignments = data.success ? data.assignments : [];
+            renderAssignments();
+        }).catch(() => {
+            document.getElementById('assignmentsTable').innerHTML = '<tr><td colspan="6" class="table-empty">Could not load assignments.</td></tr>';
+        });
+    }
+
+    function renderAssignments() {
+        const q = (document.getElementById('assignSearch').value || '').toLowerCase();
+        const filtered = allAssignments.filter(a =>
+            (a.full_name || '').toLowerCase().includes(q) ||
+            (a.student_code || '').toLowerCase().includes(q) ||
+            (a.room_number || '').toLowerCase().includes(q) ||
+            (a.dorm_name || '').toLowerCase().includes(q)
+        );
+        document.getElementById('assignCount').textContent = filtered.length;
+        const tbody = document.getElementById('assignmentsTable');
+        if (!filtered.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="table-empty">No active room assignments found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtered.map(a => `
+            <tr>
+                <td><strong>${escHtml(a.full_name)}</strong></td>
+                <td>${escHtml(a.student_code || '—')}</td>
+                <td><span class="badge badge-info">${escHtml(a.room_number)}</span></td>
+                <td>${escHtml(a.dorm_name)}</td>
+                <td>${formatDate(a.assigned_date)}</td>
+                <td><button class="btn btn-sm btn-danger" onclick="removeAssignment(${a.student_id}, '${escHtml(a.full_name)}')">Unassign</button></td>
+            </tr>`).join('');
+    }
+
+    function removeAssignment(studentId, name) {
+        if (!confirm(`Remove active room assignment for "${name}"?`)) return;
+        const fd = new FormData();
+        fd.append('action', 'remove_assignment');
+        fd.append('student_id', studentId);
+        fetch('../../php/admin/room_actions.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, data.success ? 'success' : 'error');
+                if (data.success) { loadAssignments(); loadDropdowns(); }
+            }).catch(() => showToast('Connection error.', 'error'));
+    }
+
+    document.getElementById('assignForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const err = document.getElementById('errorAlert');
+        const suc = document.getElementById('successAlert');
+        err.classList.remove('show');
+        suc.classList.remove('show');
+
+        fetch('../../api/assign_room.php', { method: 'POST', body: new FormData(this) })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    suc.textContent = data.message;
+                    suc.classList.add('show');
+                    this.reset();
+                    document.getElementById('assigned_date').value = new Date().toISOString().split('T')[0];
+                    loadAssignments();
+                    loadDropdowns();
+                } else {
+                    err.textContent = data.message;
+                    err.classList.add('show');
+                }
+            }).catch(() => {
+                err.textContent = 'Connection error.';
+                err.classList.add('show');
+            });
+    });
+</script>
+</body>
+</html>

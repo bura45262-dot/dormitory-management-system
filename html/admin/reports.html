@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="admin_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Admin Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">A</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Administrator</span>
+                    <span class="user-role" id="headerUserRole">admin</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Administration</div>
+        <a href="admin_dashboard.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+        <a href="manage_students.html" class="nav-link"><span class="icon">🎓</span> Students</a>
+        <a href="manage_staff.html" class="nav-link"><span class="icon">👤</span> Staff</a>
+        <a href="manage_dorms.html" class="nav-link"><span class="icon">🏢</span> Dorms &amp; Rooms</a>
+        <a href="assign_rooms.html" class="nav-link"><span class="icon">🔑</span> Assign Rooms</a>
+        <a href="room_requests.html" class="nav-link"><span class="icon">🔄</span> Room Requests</a>
+        <a href="reports.html" class="nav-link active"><span class="icon">📋</span> Reports</a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="page-header">
+                <div>
+                    <h2>📋 Dormitory Reports</h2>
+                    <p>Block-level occupancy, room capacity breakdown, and student allocation summary.</p>
+                </div>
+                <div class="page-actions no-print">
+                    <button class="btn btn-primary btn-print" onclick="window.print()">🖨️ Print Report</button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon">🎓</div><div class="stat-info"><h3 id="totalStudents">-</h3><p>Total Students</p></div></div>
+                <div class="stat-card green"><div class="stat-icon">🏠</div><div class="stat-info"><h3 id="totalRooms">-</h3><p>Total Rooms</p></div></div>
+                <div class="stat-card orange"><div class="stat-icon">✅</div><div class="stat-info"><h3 id="assignedStudents">-</h3><p>Assigned Students</p></div></div>
+                <div class="stat-card red"><div class="stat-icon">⏳</div><div class="stat-info"><h3 id="unassignedStudents">-</h3><p>Unassigned Students</p></div></div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header"><h3>🏢 Dormitory Block Occupancy Summary</h3></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Dormitory</th><th>Gender</th><th>Rooms</th><th>Total Capacity</th><th>Occupied Beds</th><th>Available Beds</th><th>Utilization</th></tr></thead>
+                        <tbody id="dormSummaryReport"><tr><td colspan="7" class="table-empty">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header"><h3>🏠 Room Occupancy Report</h3></div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Room No.</th><th>Dorm</th><th>Type</th><th>Capacity</th><th>Occupied</th><th>Available Beds</th><th>Status</th></tr></thead>
+                        <tbody id="roomsReport"><tr><td colspan="7" class="table-empty">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <h3>🎓 Student Assignment Report</h3>
+                    <div class="toolbar no-print">
+                        <select class="filter-select" id="reportStatusFilter" onchange="renderStudentReport()">
+                            <option value="all">All Students</option>
+                            <option value="assigned">Assigned Only</option>
+                            <option value="unassigned">Unassigned Only</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>#</th><th>Student Name</th><th>Student ID</th><th>Department</th><th>Room</th><th>Dorm</th><th>Status</th></tr></thead>
+                        <tbody id="studentsReport"><tr><td colspan="7" class="table-empty">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    let allReportStudents = [];
+
+    initPortal('admin').then(user => {
+        if (!user) return;
+        loadReports();
+    });
+
+    function loadReports() {
+        Promise.all([
+            fetch('../../api/fetch_students.php').then(r => r.json()),
+            fetch('../../api/fetch_rooms.php').then(r => r.json()),
+            fetch('../../php/admin/report_actions.php?action=occupancy').then(r => r.json())
+        ]).then(([sData, rData, oData]) => {
+            if (sData.success) {
+                allReportStudents = sData.students || [];
+                const assigned = allReportStudents.filter(s => s.room_number).length;
+                document.getElementById('totalStudents').textContent = allReportStudents.length;
+                document.getElementById('assignedStudents').textContent = assigned;
+                document.getElementById('unassignedStudents').textContent = allReportStudents.length - assigned;
+                renderStudentReport();
+            }
+            if (rData.success) {
+                const rooms = rData.rooms || [];
+                document.getElementById('totalRooms').textContent = rooms.length;
+                document.getElementById('roomsReport').innerHTML = !rooms.length
+                    ? '<tr><td colspan="7" class="table-empty">No rooms found.</td></tr>'
+                    : rooms.map(r => `
+                        <tr>
+                            <td><strong>${escHtml(r.room_number)}</strong></td>
+                            <td>${escHtml(r.dorm_name)}</td>
+                            <td style="text-transform:capitalize;">${escHtml(r.type)}</td>
+                            <td>${r.capacity}</td>
+                            <td>${r.occupied}</td>
+                            <td>${Math.max(0, Number(r.capacity) - Number(r.occupied))}</td>
+                            <td><span class="badge ${r.status === 'available' ? 'badge-success' : r.status === 'full' ? 'badge-danger' : 'badge-warning'}">${escHtml(r.status)}</span></td>
+                        </tr>`).join('');
+            }
+            if (oData.success) {
+                const rep = oData.report || [];
+                document.getElementById('dormSummaryReport').innerHTML = !rep.length
+                    ? '<tr><td colspan="7" class="table-empty">No dormitories found.</td></tr>'
+                    : rep.map(d => {
+                        const cap = Number(d.total_capacity) || 0;
+                        const occ = Number(d.total_occupied) || 0;
+                        const pct = cap > 0 ? Math.round((occ / cap) * 100) : 0;
+                        return `
+                            <tr>
+                                <td><strong>${escHtml(d.dorm_name)}</strong></td>
+                                <td style="text-transform:capitalize;">${escHtml(d.gender)}</td>
+                                <td>${d.total_rooms}</td>
+                                <td>${cap}</td>
+                                <td>${occ}</td>
+                                <td>${d.available_beds}</td>
+                                <td style="min-width:140px;">
+                                    <div style="display:flex;align-items:center;gap:8px;">
+                                        <div class="progress-track" style="flex:1;"><div class="progress-fill" style="width:${pct}%"></div></div>
+                                        <span style="font-size:12px;font-weight:700;">${pct}%</span>
+                                    </div>
+                                </td>
+                            </tr>`;
+                    }).join('');
+            }
+        });
+    }
+
+    function renderStudentReport() {
+        const filter = document.getElementById('reportStatusFilter').value;
+        const list = allReportStudents.filter(s =>
+            filter === 'all' ||
+            (filter === 'assigned' && !!s.room_number) ||
+            (filter === 'unassigned' && !s.room_number)
+        );
+        const tbody = document.getElementById('studentsReport');
+        if (!list.length) {
+            tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No students match the selected filter.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = list.map((s, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td><strong>${escHtml(s.full_name)}</strong></td>
+                <td>${escHtml(s.student_id || '—')}</td>
+                <td>${escHtml(s.department || '—')}</td>
+                <td>${escHtml(s.room_number || '—')}</td>
+                <td>${escHtml(s.dorm_name || '—')}</td>
+                <td><span class="badge ${s.room_number ? 'badge-success' : 'badge-warning'}">${s.room_number ? 'Assigned' : 'Unassigned'}</span></td>
+            </tr>`).join('');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Room - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="student_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Student Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">S</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Student</span>
+                    <span class="user-role" id="headerUserRole">student</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Student Menu</div>
+        <a href="student_dashboard.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+        <a href="view_room.html" class="nav-link active"><span class="icon">🏠</span> My Room</a>
+        <a href="request_change.html" class="nav-link"><span class="icon">🔄</span> Room Request</a>
+        <a href="complaints.html" class="nav-link"><span class="icon">📋</span> Complaints</a>
+        <a href="profile.html" class="nav-link"><span class="icon">👤</span> My Profile</a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="page-header">
+                <div>
+                    <h2>🏠 My Room Details</h2>
+                    <p>View your assigned dormitory block, room specifications, and monthly fee.</p>
+                </div>
+            </div>
+
+            <div class="section-card" style="max-width:720px;">
+                <div class="section-header">
+                    <h3>Current Allocation</h3>
+                </div>
+                <div id="roomContent">
+                    <div class="empty-state">
+                        <div class="empty-icon">🏠</div>
+                        <h3>No Room Assigned</h3>
+                        <p>You have not been assigned a room yet. Please contact the admin office.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    initPortal('student').then(user => {
+        if (!user) return;
+        fetch('../../api/fetch_students.php?self=1').then(r => r.json()).then(data => {
+            if (!data.success || !data.student) return;
+            const s = data.student;
+            updateHeaderUser({ name: s.full_name, role: 'student', profile_picture: s.profile_picture });
+            if (s.room_number) {
+                document.getElementById('roomContent').innerHTML = `
+                    <div class="detail-grid">
+                        <div class="detail-box"><label>Room Number</label><span>${escHtml(s.room_number)}</span></div>
+                        <div class="detail-box"><label>Dormitory Block</label><span>${escHtml(s.dorm_name || '—')}</span></div>
+                        <div class="detail-box"><label>Campus Location</label><span>${escHtml(s.dorm_location || '—')}</span></div>
+                        <div class="detail-box"><label>Dorm Gender</label><span style="text-transform:capitalize;">${escHtml(s.dorm_gender || '—')}</span></div>
+                        <div class="detail-box"><label>Floor</label><span>Floor ${escHtml(s.floor || '—')}</span></div>
+                        <div class="detail-box"><label>Room Type</label><span style="text-transform:capitalize;">${escHtml(s.room_type || '—')}</span></div>
+                        <div class="detail-box"><label>Room Capacity</label><span>${escHtml(s.occupied ?? '0')} / ${escHtml(s.capacity || '—')} persons</span></div>
+                        <div class="detail-box"><label>Monthly Fee</label><span>${escHtml(s.monthly_fee || '0')} ETB</span></div>
+                    </div>
+                    <div class="actions-cell" style="margin-top:20px;">
+                        <a href="request_change.html" class="btn btn-primary">🔄 Request Room Change</a>
+                        <a href="complaints.html" class="btn btn-outline">📋 Report Room Issue</a>
+                    </div>`;
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Staff - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="admin_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Admin Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">A</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Administrator</span>
+                    <span class="user-role" id="headerUserRole">admin</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Administration</div>
+        <a href="admin_dashboard.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+        <a href="manage_students.html" class="nav-link"><span class="icon">🎓</span> Students</a>
+        <a href="manage_staff.html" class="nav-link active"><span class="icon">👤</span> Staff</a>
+        <a href="manage_dorms.html" class="nav-link"><span class="icon">🏢</span> Dorms &amp; Rooms</a>
+        <a href="assign_rooms.html" class="nav-link"><span class="icon">🔑</span> Assign Rooms</a>
+        <a href="room_requests.html" class="nav-link"><span class="icon">🔄</span> Room Requests</a>
+        <a href="reports.html" class="nav-link"><span class="icon">📋</span> Reports</a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="page-header">
+                <div>
+                    <h2>👤 Manage Staff</h2>
+                    <p>Create dormitory staff accounts, reset passwords, and manage access.</p>
+                </div>
+                <div class="page-actions">
+                    <button class="btn btn-primary" onclick="toggleForm()">➕ Add New Staff</button>
+                </div>
+            </div>
+
+            <div class="section-card" id="addForm" style="display:none;">
+                <div class="section-header">
+                    <h3>➕ Create Staff Account</h3>
+                    <button class="btn btn-sm btn-ghost" onclick="toggleForm()">Close</button>
+                </div>
+                <div class="alert alert-error" id="formError"></div>
+                <div class="alert alert-success" id="formSuccess"></div>
+                <form id="staffForm">
+                    <div class="form-grid">
+                        <div class="form-group"><label>Full Name *</label><input type="text" class="form-control" name="full_name" placeholder="e.g. Alemayehu Tadesse" required></div>
+                        <div class="form-group"><label>Username *</label><input type="text" class="form-control" name="username" placeholder="e.g. staff_alem" required></div>
+                        <div class="form-group"><label>Email *</label><input type="email" class="form-control" name="email" placeholder="e.g. alem@bdu.edu.et" required></div>
+                        <div class="form-group"><label>Phone</label><input type="text" class="form-control" name="phone" placeholder="e.g. +251911234567"></div>
+                        <div class="form-group"><label>Password *</label><input type="password" class="form-control" name="password" placeholder="Min 6 characters" required></div>
+                        <div class="form-group"><label>Confirm Password *</label><input type="password" class="form-control" name="confirm_password" placeholder="Repeat password" required></div>
+                    </div>
+                    <div class="actions-cell">
+                        <button type="submit" class="btn btn-primary">Create Account</button>
+                        <button type="button" class="btn btn-ghost" onclick="toggleForm()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <h3>All Staff Accounts <span id="staffCount" style="font-size:13px;color:#64748b;font-weight:500;"></span></h3>
+                    <div class="toolbar">
+                        <input type="text" class="search-input" id="staffSearch" placeholder="Search staff..." oninput="renderStaff()">
+                    </div>
+                </div>
+                <div class="table-wrap" id="staffTableWrap"><p class="table-empty">Loading staff accounts...</p></div>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<div class="modal-overlay" id="resetModal">
+    <div class="modal" style="max-width:420px;">
+        <div class="modal-header">
+            <h3>🔑 Reset Staff Password</h3>
+            <button class="modal-close" onclick="closeReset()">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size:13.5px;color:#475569;margin-bottom:14px;">Set a new password for <strong id="resetName"></strong></p>
+            <div class="alert alert-error" id="resetError"></div>
+            <div class="form-group" style="margin-bottom:0;">
+                <label>New Password *</label>
+                <input type="password" class="form-control" id="newPassword" placeholder="Minimum 6 characters">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeReset()">Cancel</button>
+            <button class="btn btn-primary" onclick="submitReset()">Save Password</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    let allStaff = [];
+    let resetTargetId = null;
+
+    initPortal('admin').then(user => {
+        if (!user) return;
+        loadStaff();
+    });
+
+    function toggleForm() {
+        const card = document.getElementById('addForm');
+        const isOpen = card.style.display === 'block';
+        card.style.display = isOpen ? 'none' : 'block';
+        document.getElementById('formError').classList.remove('show');
+        document.getElementById('formSuccess').classList.remove('show');
+        document.getElementById('staffForm').reset();
+    }
+
+    function loadStaff() {
+        fetch('../../php/admin/staff_actions.php?action=get_all').then(r => r.json()).then(data => {
+            if (!data.success) {
+                document.getElementById('staffTableWrap').innerHTML = '<p class="table-empty">Could not load staff.</p>';
+                return;
+            }
+            allStaff = data.staff || [];
+            renderStaff();
+        }).catch(() => {
+            document.getElementById('staffTableWrap').innerHTML = '<p class="table-empty">Could not load staff.</p>';
+        });
+    }
+
+    function renderStaff() {
+        const wrap = document.getElementById('staffTableWrap');
+        const q = (document.getElementById('staffSearch').value || '').toLowerCase();
+        const list = allStaff.filter(s =>
+            (s.full_name || '').toLowerCase().includes(q) ||
+            (s.username || '').toLowerCase().includes(q) ||
+            (s.email || '').toLowerCase().includes(q)
+        );
+        document.getElementById('staffCount').textContent = `(${list.length})`;
+        if (!list.length) {
+            wrap.innerHTML = '<p class="table-empty">No staff accounts found.</p>';
+            return;
+        }
+        wrap.innerHTML = `
+            <table>
+                <thead><tr><th>#</th><th>Full Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Created</th><th>Actions</th></tr></thead>
+                <tbody>
+                    ${list.map((s, i) => `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td><strong>${escHtml(s.full_name)}</strong></td>
+                            <td>${escHtml(s.username)}</td>
+                            <td>${escHtml(s.email)}</td>
+                            <td>${escHtml(s.phone || '—')}</td>
+                            <td>${formatDate(s.created_at)}</td>
+                            <td><div class="actions-cell">
+                                <button class="btn btn-sm btn-warning" onclick="openReset(${s.id})">Reset PW</button>
+                                <button class="btn btn-sm btn-danger" onclick="deleteStaff(${s.id})">Delete</button>
+                            </div></td>
+                        </tr>`).join('')}
+                </tbody>
+            </table>`;
+    }
+
+    document.getElementById('staffForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const err = document.getElementById('formError');
+        const suc = document.getElementById('formSuccess');
+        err.classList.remove('show');
+        suc.classList.remove('show');
+
+        const fd = new FormData(this);
+        if (fd.get('password') !== fd.get('confirm_password')) {
+            err.textContent = 'Passwords do not match.';
+            err.classList.add('show');
+            return;
+        }
+        fd.append('action', 'create');
+        fetch('../../php/admin/staff_actions.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    suc.textContent = data.message;
+                    suc.classList.add('show');
+                    this.reset();
+                    loadStaff();
+                } else {
+                    err.textContent = data.message;
+                    err.classList.add('show');
+                }
+            }).catch(() => {
+                err.textContent = 'Connection error.';
+                err.classList.add('show');
+            });
+    });
+
+    function deleteStaff(id) {
+        const s = allStaff.find(x => Number(x.id) === Number(id));
+        if (!confirm(`Delete staff account for "${s ? s.full_name : id}"?`)) return;
+        const fd = new FormData();
+        fd.append('action', 'delete');
+        fd.append('id', id);
+        fetch('../../php/admin/staff_actions.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, data.success ? 'success' : 'error');
+                if (data.success) loadStaff();
+            }).catch(() => showToast('Connection error.', 'error'));
+    }
+
+    function openReset(id) {
+        const s = allStaff.find(x => Number(x.id) === Number(id));
+        resetTargetId = id;
+        document.getElementById('resetName').textContent = s ? s.full_name : '';
+        document.getElementById('newPassword').value = '';
+        document.getElementById('resetError').classList.remove('show');
+        document.getElementById('resetModal').classList.add('open');
+    }
+
+    function closeReset() {
+        document.getElementById('resetModal').classList.remove('open');
+        resetTargetId = null;
+    }
+
+    function submitReset() {
+        const pw = document.getElementById('newPassword').value;
+        const err = document.getElementById('resetError');
+        err.classList.remove('show');
+        if (pw.length < 6) {
+            err.textContent = 'Password must be at least 6 characters.';
+            err.classList.add('show');
+            return;
+        }
+        const fd = new FormData();
+        fd.append('action', 'reset_password');
+        fd.append('id', resetTargetId);
+        fd.append('password', pw);
+        fetch('../../php/admin/staff_actions.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, data.success ? 'success' : 'error');
+                if (data.success) closeReset();
+            }).catch(() => showToast('Connection error.', 'error'));
+    }
+
+    document.getElementById('resetModal').addEventListener('click', function(e) {
+        if (e.target === this) closeReset();
+    });
+</script>
+</body>
+</html>

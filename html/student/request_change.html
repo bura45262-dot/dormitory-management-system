@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Request - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="student_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Student Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">S</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Student</span>
+                    <span class="user-role" id="headerUserRole">student</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Student Menu</div>
+        <a href="student_dashboard.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+        <a href="view_room.html" class="nav-link"><span class="icon">🏠</span> My Room</a>
+        <a href="request_change.html" class="nav-link active"><span class="icon">🔄</span> Room Request</a>
+        <a href="complaints.html" class="nav-link"><span class="icon">📋</span> Complaints</a>
+        <a href="profile.html" class="nav-link"><span class="icon">👤</span> My Profile</a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="page-header">
+                <div>
+                    <h2>🔄 Room Change Request</h2>
+                    <p>Apply to transfer to an available dormitory room and track your request status.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-grid" style="align-items: start;">
+                <div class="section-card">
+                    <div class="section-header"><h3>Submit Request</h3></div>
+                    <div class="alert alert-error" id="errorAlert"></div>
+                    <div class="alert alert-success" id="successAlert"></div>
+
+                    <div class="notice-banner" id="pendingNotice" style="display:none;flex-direction:column;align-items:flex-start;">
+                        <strong>⏳ You currently have a pending room request</strong>
+                        <div id="pendingDetails" style="font-size:13.5px;color:#475569;line-height:1.6;"></div>
+                        <small style="color:#64748b;">You can submit another request once this one is reviewed by an administrator.</small>
+                    </div>
+
+                    <form id="requestForm">
+                        <div class="form-group">
+                            <label for="requested_room_id">Requested Available Room *</label>
+                            <select class="form-control" id="requested_room_id" name="requested_room_id" required>
+                                <option value="">-- Select a Room --</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="reason">Reason for Change *</label>
+                            <textarea class="form-control" id="reason" name="reason" placeholder="Explain why you want to change rooms..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%;">Submit Request</button>
+                    </form>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-header"><h3>My Request History</h3></div>
+                    <div id="historyList"><p class="table-empty">Loading request history...</p></div>
+                </div>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    initPortal('student').then(user => {
+        if (!user) return;
+        fetch('../../api/fetch_students.php?self=1').then(r => r.json()).then(data => {
+            if (data.success && data.student) {
+                updateHeaderUser({ name: data.student.full_name, role: 'student', profile_picture: data.student.profile_picture });
+            }
+        });
+        loadAvailableRooms();
+        loadRequests();
+    });
+
+    function loadAvailableRooms() {
+        fetch('../../api/fetch_rooms.php').then(r => r.json()).then(data => {
+            if (!data.success) return;
+            const sel = document.getElementById('requested_room_id');
+            sel.innerHTML = '<option value="">-- Select a Room --</option>';
+            data.rooms.filter(r => r.status === 'available').forEach(r => {
+                const o = document.createElement('option');
+                o.value = r.id;
+                o.textContent = `${r.room_number} - ${r.dorm_name} (${r.occupied}/${r.capacity} beds)`;
+                sel.appendChild(o);
+            });
+        });
+    }
+
+    function loadRequests() {
+        fetch('../../php/student/room_request.php?action=get_mine').then(r => r.json()).then(data => {
+            const list = data.success ? (data.requests || []) : [];
+            const pending = list.find(r => r.status === 'pending');
+
+            if (pending) {
+                document.getElementById('pendingNotice').style.display = 'flex';
+                document.getElementById('pendingDetails').innerHTML =
+                    `<strong>Requested Room:</strong> ${escHtml(pending.room_number)} — ${escHtml(pending.dorm_name)}<br>` +
+                    `<strong>Reason:</strong> ${escHtml(pending.reason)}<br>` +
+                    `<strong>Submitted:</strong> ${formatDate(pending.created_at)}`;
+                document.getElementById('requestForm').style.display = 'none';
+            } else {
+                document.getElementById('pendingNotice').style.display = 'none';
+                document.getElementById('requestForm').style.display = 'block';
+            }
+
+            const history = document.getElementById('historyList');
+            if (!list.length) {
+                history.innerHTML = '<div class="empty-state" style="padding:28px;"><p>No room change requests submitted yet.</p></div>';
+                return;
+            }
+            history.innerHTML = list.map(r => {
+                const cls = r.status === 'approved' ? 'badge-success' : r.status === 'rejected' ? 'badge-danger' : 'badge-warning';
+                return `
+                    <div class="item-card status-${escHtml(r.status)}">
+                        <div class="item-header">
+                            <span class="item-title">${escHtml(r.current_room_number || 'Unassigned')} → ${escHtml(r.room_number)}</span>
+                            <span class="badge ${cls}">${escHtml(r.status)}</span>
+                        </div>
+                        <div class="item-meta">
+                            <span>${escHtml(r.dorm_name)}</span>
+                            <span>Submitted: ${formatDate(r.created_at)}</span>
+                        </div>
+                        <div class="item-desc">${escHtml(r.reason)}</div>
+                    </div>`;
+            }).join('');
+        });
+    }
+
+    document.getElementById('requestForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const err = document.getElementById('errorAlert');
+        const suc = document.getElementById('successAlert');
+        err.classList.remove('show');
+        suc.classList.remove('show');
+
+        fetch('../../php/student/room_request.php', { method: 'POST', body: new FormData(this) })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    suc.textContent = data.message || 'Request submitted!';
+                    suc.classList.add('show');
+                    this.reset();
+                    loadRequests();
+                } else {
+                    err.textContent = data.message || 'Failed to submit.';
+                    err.classList.add('show');
+                }
+            }).catch(() => {
+                err.textContent = 'Connection error.';
+                err.classList.add('show');
+            });
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" width="400" height="250">
+  <defs>
+    <linearGradient id="skyM" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#065f46"/>
+      <stop offset="100%" style="stop-color:#16a085"/>
+    </linearGradient>
+    <linearGradient id="buildM" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#f0fdf4"/>
+      <stop offset="100%" style="stop-color:#d1fae5"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="250" fill="url(#skyM)"/>
+  <rect x="0" y="200" width="400" height="50" fill="#27ae60" opacity="0.6"/>
+  <rect x="60" y="80" width="280" height="130" rx="4" fill="url(#buildM)"/>
+  <polygon points="50,82 200,30 350,82" fill="#e8a020"/>
+  <line x1="200" y1="30" x2="200" y2="8" stroke="#e8a020" stroke-width="3"/>
+  <polygon points="200,8 225,16 200,24" fill="#e8a020"/>
+  <rect x="80"  y="95"  width="40" height="30" rx="4" fill="#065f46" opacity="0.7"/>
+  <rect x="140" y="95"  width="40" height="30" rx="4" fill="#065f46" opacity="0.7"/>
+  <rect x="200" y="95"  width="40" height="30" rx="4" fill="#065f46" opacity="0.7"/>
+  <rect x="260" y="95"  width="40" height="30" rx="4" fill="#065f46" opacity="0.7"/>
+  <rect x="82"  y="97"  width="12" height="8" rx="2" fill="white" opacity="0.4"/>
+  <rect x="142" y="97"  width="12" height="8" rx="2" fill="white" opacity="0.4"/>
+  <rect x="202" y="97"  width="12" height="8" rx="2" fill="white" opacity="0.4"/>
+  <rect x="262" y="97"  width="12" height="8" rx="2" fill="white" opacity="0.4"/>
+  <rect x="80"  y="140" width="40" height="30" rx="4" fill="#065f46" opacity="0.7"/>
+  <rect x="260" y="140" width="40" height="30" rx="4" fill="#065f46" opacity="0.7"/>
+  <rect x="175" y="148" width="50" height="62" rx="5" fill="#065f46"/>
+  <circle cx="200" cy="180" r="3" fill="#e8a020"/>
+  <rect x="185" y="210" width="30" height="40" fill="#bdc3c7" opacity="0.7"/>
+  <rect x="25" y="170" width="8" height="35" fill="#795548"/>
+  <circle cx="29" cy="155" r="22" fill="#27ae60" opacity="0.9"/>
+  <rect x="367" y="170" width="8" height="35" fill="#795548"/>
+  <circle cx="371" cy="155" r="22" fill="#27ae60" opacity="0.9"/>
+  <rect x="100" y="220" width="200" height="24" rx="12" fill="#e8a020" opacity="0.9"/>
+  <text x="200" y="236" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#065f46">POSTGRADUATE DORMITORY</text>
+</svg>

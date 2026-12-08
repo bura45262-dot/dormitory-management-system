@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Dashboard - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="staff_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Staff Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">S</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Staff</span>
+                    <span class="user-role" id="headerUserRole">staff</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Staff Menu</div>
+        <a href="staff_dashboard.html" class="nav-link active"><span class="icon">📊</span> Dashboard</a>
+        <a href="manage_complaints.html" class="nav-link"><span class="icon">📋</span> Complaints <span class="nav-badge" id="navOpenBadge">0</span></a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="welcome-banner">
+                <div>
+                    <h2>Welcome back, <span id="welcomeName">Staff</span></h2>
+                    <p>Monitor student maintenance reports and update complaint resolution progress.</p>
+                </div>
+                <div class="welcome-actions">
+                    <a href="manage_complaints.html" class="btn btn-gold">📋 Manage Complaints</a>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-info"><h3 id="totalComplaints">0</h3><p>Total Complaints</p></div></div>
+                <div class="stat-card red"><div class="stat-icon">🔵</div><div class="stat-info"><h3 id="openComplaints">0</h3><p>Open</p></div></div>
+                <div class="stat-card orange"><div class="stat-icon">⏳</div><div class="stat-info"><h3 id="progressComplaints">0</h3><p>In Progress</p></div></div>
+                <div class="stat-card green"><div class="stat-icon">✅</div><div class="stat-info"><h3 id="resolvedComplaints">0</h3><p>Resolved</p></div></div>
+            </div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <h3>Recent Student Complaints</h3>
+                    <a href="manage_complaints.html" class="btn btn-sm btn-primary">View All &amp; Update</a>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Student</th><th>Room</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Date</th></tr></thead>
+                        <tbody id="complaintsTable"><tr><td colspan="7" class="table-empty">Loading complaints...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    initPortal('staff').then(user => {
+        if (!user) return;
+        document.getElementById('welcomeName').textContent = (user.name || 'Staff').split(' ')[0];
+        loadStaffDashboard();
+    });
+
+    function loadStaffDashboard() {
+        fetch('../../php/staff/complaint_actions.php?action=get_all').then(r => r.json()).then(data => {
+            if (!data.success) return;
+            const c = data.complaints || [];
+            const openCount = c.filter(x => x.status === 'open').length;
+            const progCount = c.filter(x => x.status === 'in_progress').length;
+            const resCount = c.filter(x => x.status === 'resolved').length;
+
+            document.getElementById('totalComplaints').textContent = c.length;
+            document.getElementById('openComplaints').textContent = openCount;
+            document.getElementById('progressComplaints').textContent = progCount;
+            document.getElementById('resolvedComplaints').textContent = resCount;
+
+            if (openCount > 0) {
+                const b = document.getElementById('navOpenBadge');
+                b.textContent = openCount;
+                b.classList.add('show');
+            }
+
+            const tbody = document.getElementById('complaintsTable');
+            if (!c.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="table-empty">No complaints found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = c.slice(0, 8).map(x => `
+                <tr>
+                    <td><strong>${escHtml(x.student_name)}</strong></td>
+                    <td>${escHtml(x.room_number || '—')}</td>
+                    <td>${escHtml(x.title)}</td>
+                    <td style="text-transform:capitalize;">${escHtml(x.category)}</td>
+                    <td><span class="badge badge-${x.priority === 'high' ? 'danger' : x.priority === 'medium' ? 'warning' : 'success'}">${escHtml(x.priority)}</span></td>
+                    <td><span class="badge badge-${x.status === 'open' ? 'info' : x.status === 'resolved' ? 'success' : x.status === 'in_progress' ? 'warning' : 'neutral'}">${escHtml(x.status.replace('_', ' '))}</span></td>
+                    <td>${formatDate(x.created_at)}</td>
+                </tr>`).join('');
+        });
+    }
+</script>
+</body>
+</html>

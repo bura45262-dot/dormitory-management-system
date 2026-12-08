@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800">
+  <defs>
+    <linearGradient id="loginBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   style="stop-color:#0f2444"/>
+      <stop offset="50%"  style="stop-color:#1a3c6e"/>
+      <stop offset="100%" style="stop-color:#2557a7"/>
+    </linearGradient>
+    <linearGradient id="goldG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#e8a020"/>
+      <stop offset="100%" style="stop-color:#f5c842"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="800" fill="url(#loginBg)"/>
+
+  <!-- Decorative large circles -->
+  <circle cx="1050" cy="100" r="300" fill="rgba(232,160,32,0.07)"/>
+  <circle cx="150"  cy="700" r="250" fill="rgba(22,160,133,0.07)"/>
+  <circle cx="600"  cy="400" r="400" fill="rgba(255,255,255,0.02)"/>
+
+  <!-- Grid pattern -->
+  <g opacity="0.04" stroke="white" stroke-width="1">
+    <line x1="0" y1="100" x2="1200" y2="100"/>
+    <line x1="0" y1="200" x2="1200" y2="200"/>
+    <line x1="0" y1="300" x2="1200" y2="300"/>
+    <line x1="0" y1="400" x2="1200" y2="400"/>
+    <line x1="0" y1="500" x2="1200" y2="500"/>
+    <line x1="0" y1="600" x2="1200" y2="600"/>
+    <line x1="0" y1="700" x2="1200" y2="700"/>
+    <line x1="100" y1="0" x2="100" y2="800"/>
+    <line x1="200" y1="0" x2="200" y2="800"/>
+    <line x1="300" y1="0" x2="300" y2="800"/>
+    <line x1="400" y1="0" x2="400" y2="800"/>
+    <line x1="500" y1="0" x2="500" y2="800"/>
+    <line x1="600" y1="0" x2="600" y2="800"/>
+    <line x1="700" y1="0" x2="700" y2="800"/>
+    <line x1="800" y1="0" x2="800" y2="800"/>
+    <line x1="900" y1="0" x2="900" y2="800"/>
+    <line x1="1000" y1="0" x2="1000" y2="800"/>
+    <line x1="1100" y1="0" x2="1100" y2="800"/>
+  </g>
+
+  <!-- University Building Illustration (left side) -->
+  <!-- Ground -->
+  <rect x="0" y="650" width="600" height="150" fill="rgba(39,174,96,0.2)"/>
+
+  <!-- Main Building -->
+  <rect x="80" y="350" width="440" height="310" rx="6" fill="rgba(255,255,255,0.08)"/>
+
+  <!-- Roof -->
+  <polygon points="60,355 300,220 540,355" fill="rgba(232,160,32,0.3)"/>
+
+  <!-- Flag -->
+  <line x1="300" y1="220" x2="300" y2="180" stroke="#e8a020" stroke-width="3" opacity="0.8"/>
+  <polygon points="300,180 330,192 300,204" fill="#e8a020" opacity="0.8"/>
+
+  <!-- Windows - Row 1 -->
+  <rect x="100" y="375" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+  <rect x="175" y="375" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+  <rect x="250" y="375" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+  <rect x="325" y="375" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+  <rect x="400" y="375" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+
+  <!-- Windows - Row 2 -->
+  <rect x="100" y="440" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+  <rect x="175" y="440" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+  <rect x="325" y="440" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+  <rect x="400" y="440" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+
+  <!-- Windows - Row 3 -->
+  <rect x="100" y="505" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+  <rect x="175" y="505" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+  <rect x="325" y="505" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+  <rect x="400" y="505" width="55" height="45" rx="5" fill="rgba(255,255,255,0.12)"/>
+
+  <!-- Door -->
+  <rect x="255" y="555" width="90" height="105" rx="8" fill="rgba(232,160,32,0.25)"/>
+  <circle cx="295" cy="608" r="5" fill="#e8a020" opacity="0.8"/>
+  <circle cx="315" cy="608" r="5" fill="#e8a020" opacity="0.8"/>
+
+  <!-- Trees -->
+  <rect x="30"  y="580" width="12" height="75" fill="rgba(101,67,33,0.6)"/>
+  <circle cx="36"  cy="555" r="38" fill="rgba(39,174,96,0.4)"/>
+  <rect x="558" y="580" width="12" height="75" fill="rgba(101,67,33,0.6)"/>
+  <circle cx="564" cy="555" r="38" fill="rgba(39,174,96,0.4)"/>
+
+  <!-- BDU Text watermark -->
+  <text x="300" y="760" text-anchor="middle" font-family="Georgia,serif" font-size="80" font-weight="900" fill="rgba(232,160,32,0.08)" letter-spacing="10">BDU</text>
+
+  <!-- Stars / dots decoration -->
+  <circle cx="700" cy="50"  r="2" fill="rgba(255,255,255,0.5)"/>
+  <circle cx="800" cy="120" r="1.5" fill="rgba(255,255,255,0.4)"/>
+  <circle cx="900" cy="80"  r="2.5" fill="rgba(255,255,255,0.3)"/>
+  <circle cx="1000" cy="200" r="2" fill="rgba(255,255,255,0.5)"/>
+  <circle cx="1100" cy="150" r="1.5" fill="rgba(255,255,255,0.4)"/>
+  <circle cx="750" cy="300" r="2" fill="rgba(232,160,32,0.4)"/>
+  <circle cx="850" cy="400" r="1.5" fill="rgba(232,160,32,0.3)"/>
+  <circle cx="950" cy="350" r="2.5" fill="rgba(232,160,32,0.4)"/>
+</svg>

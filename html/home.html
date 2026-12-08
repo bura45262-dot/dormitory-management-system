@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BDU Dormitory Management System</title>
+    <style>
+        :root {
+            --navy-900: #0f2444;
+            --navy-800: #1a3c6e;
+            --navy-700: #2557a7;
+            --gold-500: #e8a020;
+            --gold-400: #f5c842;
+            --bg: #f4f6fa;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+            --text-muted: #64748b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+
+        .navbar {
+            background: linear-gradient(135deg, var(--navy-900), var(--navy-800));
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 68px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 3px solid var(--gold-500);
+            box-shadow: 0 4px 16px rgba(15, 36, 68, 0.22);
+        }
+        .navbar-brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+        .navbar-brand img { width: 40px; height: 40px; border-radius: 9px; background: rgba(255,255,255,0.12); padding: 2px; }
+        .navbar-brand h1 { font-size: 17px; font-weight: 700; line-height: 1.2; }
+        .navbar-brand p { font-size: 11px; color: var(--gold-400); font-weight: 600; }
+
+        .navbar-menu { display: flex; align-items: center; gap: 24px; }
+        .nav-anchor { color: rgba(255,255,255,0.85); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+        .nav-anchor:hover { color: var(--gold-400); }
+
+        .navbar-links { display: flex; align-items: center; gap: 10px; }
+        .btn-nav { padding: 9px 20px; border-radius: 8px; font-size: 13.5px; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px; }
+        .btn-signin { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+        .btn-signin:hover { background: rgba(255,255,255,0.22); }
+        .btn-signup { background: var(--gold-500); color: var(--navy-900); font-weight: 700; }
+        .btn-signup:hover { background: var(--gold-400); }
+
+        .hero {
+            background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 55%, var(--navy-700) 100%);
+            color: #fff;
+            padding: 88px 40px 104px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 20% 20%, rgba(232,160,32,0.14), transparent 45%),
+                        radial-gradient(circle at 80% 70%, rgba(255,255,255,0.08), transparent 45%);
+        }
+        .hero-content { position: relative; z-index: 1; max-width: 740px; margin: 0 auto; }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(232, 160, 32, 0.16);
+            border: 1px solid rgba(245, 200, 66, 0.45);
+            color: var(--gold-400);
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        .hero h2 { font-size: 44px; font-weight: 800; line-height: 1.15; margin-bottom: 16px; letter-spacing: -0.5px; }
+        .hero p { font-size: 17px; color: rgba(255,255,255,0.86); line-height: 1.65; margin-bottom: 30px; }
+        .hero-cta { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+        .btn-hero { padding: 13px 28px; border-radius: 10px; font-size: 15px; font-weight: 700; text-decoration: none; transition: transform 0.2s, box-shadow 0.2s; }
+        .btn-hero:hover { transform: translateY(-2px); }
+        .btn-hero-gold { background: var(--gold-500); color: var(--navy-900); box-shadow: 0 6px 20px rgba(232,160,32,0.35); }
+        .btn-hero-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1.5px solid rgba(255,255,255,0.35); }
+
+        .stats-wrap { max-width: 1080px; margin: -42px auto 0; padding: 0 24px; position: relative; z-index: 2; }
+        .stats-bar {
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 24px 20px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 30px rgba(15, 36, 68, 0.1);
+        }
+        .stat-item { text-align: center; padding: 6px; border-right: 1px solid var(--border); }
+        .stat-item:last-child { border-right: none; }
+        .stat-item h3 { font-size: 30px; font-weight: 800; color: var(--navy-800); }
+        .stat-item p { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+        .features { padding: 72px 24px; max-width: 1120px; margin: 0 auto; }
+        .section-title { text-align: center; margin-bottom: 44px; }
+        .section-title h2 { font-size: 30px; font-weight: 800; color: var(--navy-900); margin-bottom: 8px; }
+        .section-title p { font-size: 15px; color: var(--text-muted); }
+
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+        .feature-card {
+            background: var(--surface);
+            border-radius: 14px;
+            padding: 26px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 12px rgba(15, 36, 68, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(15, 36, 68, 0.1); }
+        .feature-icon {
+            width: 52px; height: 52px;
+            border-radius: 12px;
+            background: #e8eef7;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+        .feature-card h3 { font-size: 17px; font-weight: 700; color: var(--navy-900); margin-bottom: 8px; }
+        .feature-card p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+
+        .roles-section { background: var(--surface); padding: 72px 24px; border-top: 1px solid var(--border); }
+        .roles-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1120px; margin: 0 auto; }
+        .role-card {
+            border-radius: 14px;
+            padding: 30px 26px;
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+        .role-card:hover { transform: translateY(-4px); }
+        .role-card.admin   { background: linear-gradient(180deg, #eff4fb 0%, #ffffff 100%); border-top: 4px solid var(--navy-800); }
+        .role-card.staff   { background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); border-top: 4px solid #16a34a; }
+        .role-card.student { background: linear-gradient(180deg, #fef6e4 0%, #ffffff 100%); border-top: 4px solid var(--gold-500); }
+        .role-icon { font-size: 40px; margin-bottom: 12px; display: block; text-align: center; }
+        .role-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 14px; color: var(--navy-900); text-align: center; }
+        .role-card ul { list-style: none; font-size: 14px; color: var(--text-muted); }
+        .role-card ul li { padding: 6px 0; display: flex; align-items: center; gap: 8px; }
+        .role-card ul li::before { content: '✓'; color: var(--navy-700); font-weight: 800; }
+
+        .footer {
+            background: var(--navy-900);
+            color: rgba(255,255,255,0.78);
+            text-align: center;
+            padding: 28px 24px;
+            font-size: 13px;
+            border-top: 3px solid var(--gold-500);
+        }
+        .footer strong { color: var(--gold-400); }
+
+        @media (max-width: 900px) {
+            .navbar-menu { display: none; }
+            .features-grid, .roles-grid { grid-template-columns: 1fr; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 600px) {
+            .navbar { padding: 0 16px; }
+            .hero { padding: 64px 18px 86px; }
+            .hero h2 { font-size: 30px; }
+            .stat-item { border-right: none; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+            .stat-item:last-child { border-bottom: none; }
+            .stats-bar { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="home.html" class="navbar-brand">
+            <img src="../assets/images/logo.svg" alt="BDU Logo">
+            <div>
+                <h1>BDU Dormitory</h1>
+                <p>Bahir Dar University</p>
+            </div>
+        </a>
+        <div class="navbar-menu">
+            <a href="#features" class="nav-anchor">Features</a>
+            <a href="#roles" class="nav-anchor">Portals</a>
+        </div>
+        <div class="navbar-links">
+            <a href="login.html" class="btn-nav btn-signin">Sign In</a>
+            <a href="register.html" class="btn-nav btn-signup">Register</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-badge">🎓 Bahir Dar University Residence Portal</div>
+            <h2>Dormitory Management System</h2>
+            <p>A unified platform to manage student dormitories, room assignments, room change requests, and maintenance complaints — organized for administrators, staff, and students.</p>
+            <div class="hero-cta">
+                <a href="login.html" class="btn-hero btn-hero-gold">Sign In to Portal</a>
+                <a href="register.html" class="btn-hero btn-hero-outline">Student Registration</a>
+            </div>
+        </div>
+    </section>
+
+    <div class="stats-wrap">
+        <div class="stats-bar">
+            <div class="stat-item"><h3>4</h3><p>Dormitory Blocks</p></div>
+            <div class="stat-item"><h3>100+</h3><p>Manageable Rooms</p></div>
+            <div class="stat-item"><h3>3</h3><p>Role Portals</p></div>
+            <div class="stat-item"><h3>24/7</h3><p>Online Access</p></div>
+        </div>
+    </div>
+
+    <section class="features" id="features">
+        <div class="section-title">
+            <h2>System Features</h2>
+            <p>Everything needed to manage university residence operations cleanly</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🏢</div>
+                <h3>Dorms &amp; Room Control</h3>
+                <p>Create dormitory blocks, add rooms, track live bed occupancy, and toggle maintenance status from one workspace.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔑</div>
+                <h3>Room Assignments</h3>
+                <p>Assign or reassign students to available rooms with automatic capacity tracking and active assignment records.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📋</div>
+                <h3>Complaint Tracking</h3>
+                <p>Students submit categorized maintenance or security issues while staff prioritize and update resolution status.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔄</div>
+                <h3>Room Change Requests</h3>
+                <p>Students submit room transfer requests with reasons and track decisions; admins approve or reject in one click.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Occupancy Reports</h3>
+                <p>View block-by-block occupancy summaries, unassigned student lists, and printable administrative reports.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👤</div>
+                <h3>Student Profiles</h3>
+                <p>Students manage their contact details, department info, and upload a personal profile picture anytime.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="roles-section" id="roles">
+        <div class="section-title">
+            <h2>Who Uses This System?</h2>
+            <p>Dedicated dashboards tailored to each university role</p>
+        </div>
+        <div class="roles-grid">
+            <div class="role-card admin">
+                <span class="role-icon">🛡️</span>
+                <h3>Administrator</h3>
+                <ul>
+                    <li>Approve or reject student registrations</li>
+                    <li>Manage dorm blocks, rooms, and staff</li>
+                    <li>Assign and unassign student rooms</li>
+                    <li>Review room change requests</li>
+                    <li>Generate printable occupancy reports</li>
+                </ul>
+            </div>
+            <div class="role-card staff">
+                <span class="role-icon">🔧</span>
+                <h3>Dormitory Staff</h3>
+                <ul>
+                    <li>Monitor incoming student complaints</li>
+                    <li>Filter issues by status and priority</li>
+                    <li>Update progress and mark resolved</li>
+                    <li>Track maintenance turnaround</li>
+                </ul>
+            </div>
+            <div class="role-card student">
+                <span class="role-icon">🎓</span>
+                <h3>Student</h3>
+                <ul>
+                    <li>View assigned room and dorm details</li>
+                    <li>Request room changes and track status</li>
+                    <li>Submit and follow up on complaints</li>
+                    <li>Update personal profile &amp; photo</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <p><strong>BDU Dormitory Management System</strong> &bull; Bahir Dar University</p>
+        <p style="margin-top:6px;">Student Housing &amp; Residence Administration Portal</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Dorms &amp; Rooms - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="admin_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Admin Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">A</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Administrator</span>
+                    <span class="user-role" id="headerUserRole">admin</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Administration</div>
+        <a href="admin_dashboard.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+        <a href="manage_students.html" class="nav-link"><span class="icon">🎓</span> Students</a>
+        <a href="manage_staff.html" class="nav-link"><span class="icon">👤</span> Staff</a>
+        <a href="manage_dorms.html" class="nav-link active"><span class="icon">🏢</span> Dorms &amp; Rooms</a>
+        <a href="assign_rooms.html" class="nav-link"><span class="icon">🔑</span> Assign Rooms</a>
+        <a href="room_requests.html" class="nav-link"><span class="icon">🔄</span> Room Requests</a>
+        <a href="reports.html" class="nav-link"><span class="icon">📋</span> Reports</a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="page-header">
+                <div>
+                    <h2>🏢 Dormitories &amp; Rooms</h2>
+                    <p>Add dormitory blocks, create rooms, and manage room availability or maintenance status.</p>
+                </div>
+                <div class="page-actions">
+                    <button class="btn btn-outline" onclick="openDormModal()">➕ Add Dormitory</button>
+                    <button class="btn btn-primary" onclick="openRoomModal()">➕ Add Room</button>
+                </div>
+            </div>
+
+            <div class="dorms-grid" id="dormsGrid"><p style="color:#94a3b8;">Loading dormitories...</p></div>
+
+            <div class="section-card">
+                <div class="section-header">
+                    <h3>All Rooms (<span id="roomsCount">0</span>)</h3>
+                    <div class="toolbar">
+                        <select class="filter-select" id="dormFilter" onchange="renderRooms()">
+                            <option value="all">All Dormitories</option>
+                        </select>
+                        <select class="filter-select" id="statusFilter" onchange="renderRooms()">
+                            <option value="all">All Status</option>
+                            <option value="available">Available</option>
+                            <option value="full">Full</option>
+                            <option value="maintenance">Maintenance</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr><th>Room No.</th><th>Dormitory</th><th>Floor</th><th>Type</th><th>Occupancy</th><th>Monthly Fee</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="roomsTable">
+                            <tr><td colspan="8" class="table-empty">Loading rooms...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<!-- Add Dorm Modal -->
+<div class="modal-overlay" id="dormModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>🏢 Add Dormitory Block</h3>
+            <button class="modal-close" onclick="closeModal('dormModal')">&times;</button>
+        </div>
+        <form id="dormForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Dormitory Name *</label>
+                    <input type="text" class="form-control" name="name" placeholder="e.g. Block E - Freshman Dorm" required>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Gender *</label>
+                        <select class="form-control" name="gender">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="mixed">Mixed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Planned Total Rooms</label>
+                        <input type="number" class="form-control" name="total_rooms" min="0" value="20">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Campus Location</label>
+                    <input type="text" class="form-control" name="location" placeholder="e.g. Main Campus, North Gate">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Description</label>
+                    <textarea class="form-control" name="description" placeholder="Brief description of facilities..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('dormModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Dormitory</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Room Modal -->
+<div class="modal-overlay" id="roomModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>🏠 Add New Room</h3>
+            <button class="modal-close" onclick="closeModal('roomModal')">&times;</button>
+        </div>
+        <form id="roomForm">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Dormitory *</label>
+                    <select class="form-control" id="room_dorm_id" name="dorm_id" required>
+                        <option value="">-- Select Dormitory --</option>
+                    </select>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Room Number *</label>
+                        <input type="text" class="form-control" name="room_number" placeholder="e.g. A205" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Floor</label>
+                        <input type="number" class="form-control" name="floor" min="0" value="1">
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Room Type</label>
+                        <select class="form-control" name="type">
+                            <option value="single">Single</option>
+                            <option value="double" selected>Double</option>
+                            <option value="triple">Triple</option>
+                            <option value="quad">Quad</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Capacity (Beds) *</label>
+                        <input type="number" class="form-control" name="capacity" min="1" max="12" value="2" required>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>Monthly Fee (ETB)</label>
+                    <input type="number" class="form-control" name="monthly_fee" min="0" step="0.01" value="500">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('roomModal')">Cancel</button>
+                <button type="submit" class="btn btn-primary">Add Room</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    let allDorms = [];
+    let allRooms = [];
+
+    initPortal('admin').then(user => {
+        if (!user) return;
+        loadData();
+    });
+
+    function openDormModal() {
+        document.getElementById('dormForm').reset();
+        document.getElementById('dormModal').classList.add('open');
+    }
+    function openRoomModal() {
+        document.getElementById('roomForm').reset();
+        document.getElementById('roomModal').classList.add('open');
+    }
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+    }
+
+    function loadData() {
+        Promise.all([
+            fetch('../../php/admin/room_actions.php?action=get_dorms').then(r => r.json()),
+            fetch('../../api/fetch_rooms.php').then(r => r.json())
+        ]).then(([dormsRes, roomsRes]) => {
+            allDorms = dormsRes.success ? dormsRes.dorms : [];
+            allRooms = roomsRes.success ? roomsRes.rooms : [];
+            populateDormDropdowns();
+            renderDorms();
+            renderRooms();
+        }).catch(() => {
+            document.getElementById('roomsTable').innerHTML = '<tr><td colspan="8" class="table-empty">Could not load rooms.</td></tr>';
+        });
+    }
+
+    function populateDormDropdowns() {
+        const filter = document.getElementById('dormFilter');
+        const currentFilter = filter.value;
+        filter.innerHTML = '<option value="all">All Dormitories</option>' +
+            allDorms.map(d => `<option value="${d.id}">${escHtml(d.name)}</option>`).join('');
+        filter.value = currentFilter || 'all';
+
+        const modalSel = document.getElementById('room_dorm_id');
+        modalSel.innerHTML = '<option value="">-- Select Dormitory --</option>' +
+            allDorms.map(d => `<option value="${d.id}">${escHtml(d.name)}</option>`).join('');
+    }
+
+    function renderDorms() {
+        const grid = document.getElementById('dormsGrid');
+        if (!allDorms.length) {
+            grid.innerHTML = '<p style="color:#94a3b8;">No dormitories created yet.</p>';
+            return;
+        }
+        grid.innerHTML = allDorms.map(d => {
+            const dormRooms = allRooms.filter(r => Number(r.dorm_id) === Number(d.id));
+            const available = dormRooms.filter(r => r.status === 'available').length;
+            const gc = d.gender === 'male' ? 'badge-info' : d.gender === 'female' ? 'badge-pink' : 'badge-purple';
+            return `
+                <div class="dorm-card">
+                    <div class="dorm-header">
+                        <div class="dorm-icon">🏢</div>
+                        <div>
+                            <h3>${escHtml(d.name)}</h3>
+                            <span class="badge ${gc}">${escHtml(d.gender)}</span>
+                        </div>
+                    </div>
+                    <div class="dorm-stats">
+                        <div class="dorm-stat"><span>${dormRooms.length}</span><label>Rooms Created</label></div>
+                        <div class="dorm-stat"><span>${available}</span><label>Available</label></div>
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+    function renderRooms() {
+        const dormId = document.getElementById('dormFilter').value;
+        const status = document.getElementById('statusFilter').value;
+        const filtered = allRooms.filter(r => {
+            const matchDorm = dormId === 'all' || Number(r.dorm_id) === Number(dormId);
+            const matchStatus = status === 'all' || r.status === status;
+            return matchDorm && matchStatus;
+        });
+
+        document.getElementById('roomsCount').textContent = filtered.length;
+        const tbody = document.getElementById('roomsTable');
+        if (!filtered.length) {
+            tbody.innerHTML = '<tr><td colspan="8" class="table-empty">No matching rooms found.</td></tr>';
+            return;
+        }
+        tbody.innerHTML = filtered.map(r => {
+            const statusBadge = r.status === 'available' ? 'badge-success' : r.status === 'full' ? 'badge-danger' : 'badge-warning';
+            const nextStatus = r.status === 'maintenance' ? (Number(r.occupied) >= Number(r.capacity) ? 'full' : 'available') : 'maintenance';
+            const toggleLabel = r.status === 'maintenance' ? 'Set Active' : 'Maintenance';
+            return `
+                <tr>
+                    <td><strong>${escHtml(r.room_number)}</strong></td>
+                    <td>${escHtml(r.dorm_name)}</td>
+                    <td>Floor ${escHtml(r.floor)}</td>
+                    <td style="text-transform:capitalize;">${escHtml(r.type)}</td>
+                    <td>${r.occupied} / ${r.capacity} beds</td>
+                    <td>${escHtml(r.monthly_fee)} ETB</td>
+                    <td><span class="badge ${statusBadge}">${escHtml(r.status)}</span></td>
+                    <td>
+                        <div class="actions-cell">
+                            <button class="btn btn-sm btn-ghost" onclick="setRoomStatus(${r.id}, '${nextStatus}')">${toggleLabel}</button>
+                            <button class="btn btn-sm btn-danger" onclick="deleteRoom(${r.id}, '${escHtml(r.room_number)}')">Delete</button>
+                        </div>
+                    </td>
+                </tr>`;
+        }).join('');
+    }
+
+    document.getElementById('dormForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fd = new FormData(this);
+        fd.append('action', 'add_dorm');
+        fetch('../../php/admin/room_actions.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, data.success ? 'success' : 'error');
+                if (data.success) { closeModal('dormModal'); loadData(); }
+            }).catch(() => showToast('Connection error.', 'error'));
+    });
+
+    document.getElementById('roomForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const fd = new FormData(this);
+        fd.append('action', 'add_room');
+        fetch('../../php/admin/room_actions.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, data.success ? 'success' : 'error');
+                if (data.success) { closeModal('roomModal'); loadData(); }
+            }).catch(() => showToast('Connection error.', 'error'));
+    });
+
+    function setRoomStatus(roomId, status) {
+        const fd = new FormData();
+        fd.append('action', 'update_room_status');
+        fd.append('room_id', roomId);
+        fd.append('status', status);
+        fetch('../../php/admin/room_actions.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, data.success ? 'success' : 'error');
+                if (data.success) loadData();
+            }).catch(() => showToast('Connection error.', 'error'));
+    }
+
+    function deleteRoom(roomId, roomNumber) {
+        if (!confirm(`Delete room ${roomNumber}?`)) return;
+        const fd = new FormData();
+        fd.append('action', 'delete_room');
+        fd.append('room_id', roomId);
+        fetch('../../php/admin/room_actions.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, data.success ? 'success' : 'error');
+                if (data.success) loadData();
+            }).catch(() => showToast('Connection error.', 'error'));
+    }
+
+    ['dormModal', 'roomModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', function(e) {
+            if (e.target === this) closeModal(id);
+        });
+    });
+</script>
+</body>
+</html>

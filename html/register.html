@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - BDU Dormitory Management System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f2444 0%, #1a3c6e 55%, #2557a7 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+        .register-container {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+            width: 100%;
+            max-width: 560px;
+            padding: 38px 36px;
+            border-top: 4px solid #e8a020;
+        }
+        .logo-section { text-align: center; margin-bottom: 24px; }
+        .logo-section img { width: 68px; height: 68px; margin-bottom: 8px; }
+        .logo-section h1 { color: #0f2444; font-size: 21px; font-weight: 800; }
+        .logo-section p { color: #64748b; font-size: 13px; margin-top: 3px; }
+        h2 { text-align: center; color: #1e293b; font-size: 19px; font-weight: 700; margin-bottom: 20px; }
+        .section-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #1a3c6e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 14px 0 10px;
+        }
+        .role-banner {
+            background: #eff4fb;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #0f2444;
+            font-weight: 700;
+            flex-wrap: wrap;
+        }
+        .role-banner small { font-size: 12px; color: #64748b; font-weight: 500; margin-left: auto; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 13px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #1e293b;
+            outline: none;
+            font-family: inherit;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #2557a7;
+            box-shadow: 0 0 0 3px rgba(37, 87, 167, 0.12);
+        }
+        .divider { border: none; border-top: 1px solid #e2e8f0; margin: 16px 0; }
+        .btn-register {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, #0f2444, #1a3c6e);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .btn-register:hover { opacity: 0.92; }
+        .btn-register:disabled { opacity: 0.6; cursor: not-allowed; }
+        .login-link { text-align: center; margin-top: 16px; font-size: 13px; color: #64748b; }
+        .login-link a { color: #1a3c6e; font-weight: 700; text-decoration: none; }
+        .login-link a:hover { text-decoration: underline; }
+        .alert { padding: 11px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 13px; display: none; border-left: 4px solid; }
+        .alert-error { background: #fee2e2; color: #991b1b; border-color: #dc2626; }
+        .alert-success { background: #dcfce7; color: #166534; border-color: #16a34a; }
+        @media (max-width: 560px) {
+            .register-container { padding: 28px 20px; }
+            .form-row { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="logo-section">
+            <img src="../assets/images/logo.svg" alt="BDU Logo" onerror="this.style.display='none'">
+            <h1>BDU Dormitory System</h1>
+            <p>Bahir Dar University</p>
+        </div>
+
+        <h2>Create Student Account</h2>
+
+        <div class="alert alert-error" id="errorAlert"></div>
+        <div class="alert alert-success" id="successAlert"></div>
+
+        <form id="registerForm" action="../php/register.php" method="POST">
+            <input type="hidden" name="role" value="student">
+            <div class="role-banner">
+                <span>🎓 Registering as Student</span>
+                <small>Staff accounts are created by admin</small>
+            </div>
+
+            <div class="section-label">Personal Information</div>
+            <div class="form-group">
+                <label for="full_name">Full Name *</label>
+                <input type="text" id="full_name" name="full_name" placeholder="Enter your full name" required>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="username">Username *</label>
+                    <input type="text" id="username" name="username" placeholder="Choose a username" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" placeholder="+251...">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" placeholder="your@email.com" required>
+            </div>
+
+            <hr class="divider">
+
+            <div class="section-label">Academic Details</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="student_id">Student ID *</label>
+                    <input type="text" id="student_id" name="student_id" placeholder="e.g. BDU1234/15">
+                </div>
+                <div class="form-group">
+                    <label for="year_of_study">Year of Study</label>
+                    <select id="year_of_study" name="year_of_study">
+                        <option value="">Select Year</option>
+                        <option value="1">1st Year</option>
+                        <option value="2">2nd Year</option>
+                        <option value="3">3rd Year</option>
+                        <option value="4">4th Year</option>
+                        <option value="5">5th Year</option>
+                        <option value="6">Postgraduate</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="department">Department</label>
+                <input type="text" id="department" name="department" placeholder="e.g. Computer Science">
+            </div>
+
+            <hr class="divider">
+
+            <div class="section-label">Security</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" placeholder="Min. 6 characters" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password *</label>
+                    <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat password" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-register" id="submitBtn">Create Account</button>
+        </form>
+
+        <div class="login-link">
+            Already have an account? <a href="login.html">Sign In</a>
+        </div>
+        <div class="login-link" style="margin-top: 8px;">
+            <a href="home.html" style="color: #64748b; font-weight: 500;">← Back to Home</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const errorAlert = document.getElementById('errorAlert');
+            const successAlert = document.getElementById('successAlert');
+            const submitBtn = document.getElementById('submitBtn');
+            errorAlert.style.display = 'none';
+            successAlert.style.display = 'none';
+
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            const fullName = document.getElementById('full_name').value.trim();
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+
+            if (!fullName || !username || !email || !password) {
+                errorAlert.textContent = 'Please fill in all required fields.';
+                errorAlert.style.display = 'block';
+                return;
+            }
+            if (password.length < 6) {
+                errorAlert.textContent = 'Password must be at least 6 characters.';
+                errorAlert.style.display = 'block';
+                return;
+            }
+            if (password !== confirmPassword) {
+                errorAlert.textContent = 'Passwords do not match.';
+                errorAlert.style.display = 'block';
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+
+            fetch('../php/register.php', { method: 'POST', body: new FormData(this) })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        successAlert.textContent = data.message || 'Registration submitted! Redirecting to login...';
+                        successAlert.style.display = 'block';
+                        this.reset();
+                        setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+                    } else {
+                        errorAlert.textContent = data.message || 'Registration failed. Please try again.';
+                        errorAlert.style.display = 'block';
+                    }
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Create Account';
+                })
+                .catch(() => {
+                    errorAlert.textContent = 'Connection error. Please check your server is running.';
+                    errorAlert.style.display = 'block';
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Create Account';
+                });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Room Requests - BDU Dormitory</title>
+    <link rel="stylesheet" href="../../assets/css/portal.css">
+</head>
+<body>
+<header class="header">
+    <div class="header-top">
+        <div class="header-left">
+            <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle menu">☰</button>
+            <a href="admin_dashboard.html" class="brand">
+                <img src="../../assets/images/logo.svg" alt="BDU" class="brand-logo">
+                <div><h1>BDU Dormitory</h1><p>Admin Portal</p></div>
+            </a>
+        </div>
+        <div class="header-right">
+            <div class="user-chip">
+                <div class="user-avatar" id="headerUserAvatar">A</div>
+                <div class="user-meta">
+                    <span class="user-name" id="headerUserName">Administrator</span>
+                    <span class="user-role" id="headerUserRole">admin</span>
+                </div>
+            </div>
+            <a href="../../logout.php" class="logout-link">🚪 Logout</a>
+        </div>
+    </div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+<div class="layout">
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-label">Administration</div>
+        <a href="admin_dashboard.html" class="nav-link"><span class="icon">📊</span> Dashboard</a>
+        <a href="manage_students.html" class="nav-link"><span class="icon">🎓</span> Students</a>
+        <a href="manage_staff.html" class="nav-link"><span class="icon">👤</span> Staff</a>
+        <a href="manage_dorms.html" class="nav-link"><span class="icon">🏢</span> Dorms &amp; Rooms</a>
+        <a href="assign_rooms.html" class="nav-link"><span class="icon">🔑</span> Assign Rooms</a>
+        <a href="room_requests.html" class="nav-link active"><span class="icon">🔄</span> Room Requests</a>
+        <a href="reports.html" class="nav-link"><span class="icon">📋</span> Reports</a>
+        <div class="sidebar-footer">
+            <a href="../home.html" class="nav-link"><span class="icon">🏡</span> Public Home</a>
+            <a href="../../logout.php" class="nav-link"><span class="icon">🚪</span> Sign Out</a>
+        </div>
+    </nav>
+
+    <div class="main-content">
+        <div class="page">
+            <div class="page-header">
+                <div>
+                    <h2>🔄 Room Change Requests <span class="badge badge-warning" id="pendingCount" style="display:none;vertical-align:middle;"></span></h2>
+                    <p>Review student transfer requests and automatically relocate approved students.</p>
+                </div>
+            </div>
+
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="filterRequests('all', this)">All</button>
+                <button class="filter-btn" onclick="filterRequests('pending', this)">⏳ Pending</button>
+                <button class="filter-btn" onclick="filterRequests('approved', this)">✅ Approved</button>
+                <button class="filter-btn" onclick="filterRequests('rejected', this)">❌ Rejected</button>
+            </div>
+
+            <div class="section-card">
+                <div id="requestsList"><div class="empty-state"><p>Loading requests...</p></div></div>
+            </div>
+        </div>
+        <footer class="portal-footer">BDU Dormitory Management System &bull; Bahir Dar University</footer>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../../assets/js/portal.js"></script>
+<script>
+    let allRequests = [];
+    let currentFilter = 'all';
+
+    initPortal('admin').then(user => {
+        if (!user) return;
+        loadRequests();
+    });
+
+    function filterRequests(status, btn) {
+        currentFilter = status;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderRequests();
+    }
+
+    function renderRequests() {
+        const container = document.getElementById('requestsList');
+        const filtered = currentFilter === 'all' ? allRequests : allRequests.filter(r => r.status === currentFilter);
+        if (!filtered.length) {
+            container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔄</div><h3>No ${currentFilter === 'all' ? '' : escHtml(currentFilter)} requests</h3><p>Requests submitted by students will appear here.</p></div>`;
+            return;
+        }
+        container.innerHTML = filtered.map(r => {
+            const badgeCls = r.status === 'approved' ? 'badge-success' : r.status === 'rejected' ? 'badge-danger' : 'badge-warning';
+            return `
+                <div class="item-card status-${escHtml(r.status)}">
+                    <div class="item-header">
+                        <div>
+                            <div class="item-title">🎓 ${escHtml(r.student_name)}</div>
+                            <div class="item-meta">
+                                <span>ID: ${escHtml(r.student_code || '—')}</span>
+                                <span>Submitted: ${formatDate(r.created_at)}</span>
+                            </div>
+                        </div>
+                        <span class="badge ${badgeCls}">${escHtml(r.status)}</span>
+                    </div>
+                    <div class="detail-grid" style="margin-bottom:10px;">
+                        <div class="detail-box"><label>Current Room</label><span>${escHtml(r.current_room || 'Not assigned')}</span></div>
+                        <div class="detail-box"><label>Requested Room</label><span>${escHtml(r.requested_room)} — ${escHtml(r.dorm_name)}</span></div>
+                    </div>
+                    <div class="detail-box" style="margin-bottom:10px;">
+                        <label>Reason</label>
+                        <span style="font-weight:500;font-size:13.5px;">${escHtml(r.reason || '—')}</span>
+                    </div>
+                    <div class="item-actions">
+                        ${r.status === 'pending'
+                            ? `<button class="btn btn-sm btn-success" onclick="reviewRequest(${r.id}, 'approved')">✓ Approve &amp; Move</button>
+                               <button class="btn btn-sm btn-danger" onclick="reviewRequest(${r.id}, 'rejected')">✕ Reject</button>`
+                            : `<span style="font-size:12.5px;color:#64748b;">Reviewed on ${formatDate(r.reviewed_at)}</span>`}
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+    function loadRequests() {
+        fetch('../../php/admin/room_request_actions.php?action=get_all').then(r => r.json()).then(data => {
+            if (!data.success) return;
+            allRequests = data.requests || [];
+            const pending = allRequests.filter(r => r.status === 'pending').length;
+            const el = document.getElementById('pendingCount');
+            el.textContent = pending > 0 ? `${pending} pending` : '';
+            el.style.display = pending > 0 ? 'inline-block' : 'none';
+            renderRequests();
+        });
+    }
+
+    function reviewRequest(id, status) {
+        const fd = new FormData();
+        fd.append('action', 'review');
+        fd.append('request_id', id);
+        fd.append('status', status);
+        fetch('../../php/admin/room_request_actions.php', { method: 'POST', body: fd })
+            .then(r => r.json())
+            .then(data => {
+                showToast(data.message, data.success ? 'success' : 'error');
+                if (data.success) loadRequests();
+            }).catch(() => showToast('Connection error.', 'error'));
+    }
+</script>
+</body>
+</html>
